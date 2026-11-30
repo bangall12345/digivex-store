@@ -672,6 +672,7 @@ function renderPopularList() {
         (async () => {
             let image_url = null;
             if (pendingFile) {
+                if (!hasImg) { const pr = await sb.from('chat_messages').select('image_url').limit(1); if (!pr.error) hasImg = true; }
                 if (!hasImg) throw new Error('foto-nonaktif');
                 const f = pendingFile, ext = (f.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
                 const path = uid + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
