@@ -279,23 +279,84 @@ body{background:radial-gradient(900px 520px at 12% -8%,rgba(20,184,166,.28),tran
 .ac-msg.u .ac-bub{background:rgba(255,255,255,.10)!important;color:#eef7f8!important}
 .ac-msg:not(.u) .ac-bub{background:linear-gradient(135deg,#ecd29a,#b9914d)!important;color:#1a1610!important}
 .ac-thead,.ac-form{border-color:rgba(255,255,255,.12)!important}.ac-prev{background:rgba(0,0,0,.2)!important;border-color:rgba(255,255,255,.12)!important}
-</style></head><body style="padding-bottom:20px"><div id="toastContainer"><i class="fa-solid fa-circle-info" id="toastIcon"></i><span id="toastMessage"></span></div>
+</style>
+<style id="digivex-admin-glass-v2">
+/* DIGIVEX ADMIN — Glass Dashboard V2 (aurora + sidebar + kartu kaca) */
+:root{--g-line:rgba(255,255,255,.16);--g-card:rgba(255,255,255,.075);--g-card2:rgba(255,255,255,.12);--g-teal:#2dd4bf;--g-blue:#38bdf8;--g-text:#eef6ff;--g-mute:rgba(226,238,255,.62)}
+html,body{background:#06141d!important}
+body{background:
+ radial-gradient(ellipse 70% 55% at 85% 0%,rgba(45,212,191,.34),transparent 60%),
+ radial-gradient(ellipse 60% 60% at 8% 38%,rgba(56,189,248,.26),transparent 62%),
+ radial-gradient(ellipse 70% 50% at 70% 100%,rgba(20,184,166,.22),transparent 60%),
+ linear-gradient(160deg,#0a2230 0%,#0b1c2c 45%,#071722 100%)!important;background-attachment:fixed!important;color:var(--g-text)!important}
+.adm-shell{max-width:1240px}
+.adm-top{border:1px solid var(--g-line);border-radius:22px;padding:12px 18px;background:var(--g-card);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.adm-brand small{color:var(--g-teal)}
+.adm-hero,.adm-panel,.adm-stat,.adm-kpi,.adm-tabs,.adm-login,.adm-table-wrap,.ac-listbox,.ac-threadbox{background:var(--g-card)!important;border:1px solid var(--g-line)!important;border-radius:22px!important;-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);box-shadow:0 10px 36px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.12)!important}
+.adm-hero{background:linear-gradient(120deg,rgba(45,212,191,.22),rgba(56,189,248,.12) 60%,rgba(255,255,255,.05))!important}
+.adm-hero:after{content:'';background:radial-gradient(circle,rgba(45,212,191,.4),transparent 65%);width:220px;height:220px;right:-40px;top:-60px;font-size:0;text-shadow:none}
+.adm-hero small{color:var(--g-teal)}.adm-hero h1{font-size:28px}.adm-hero p{color:var(--g-mute)}
+.adm-stat{transition:transform .25s,box-shadow .25s,border-color .25s}
+.adm-stat:hover{transform:translateY(-5px);box-shadow:0 18px 44px rgba(45,212,191,.18),inset 0 1px 0 rgba(255,255,255,.18)!important}
+.adm-stat>i{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,rgba(45,212,191,.35),rgba(56,189,248,.25));color:#b8fff2;font-size:16px}
+.adm-stat span{color:var(--g-mute)}.adm-stat strong{font-size:26px}
+.adm-tab{color:var(--g-mute);border-radius:13px}
+.adm-tab:hover{background:var(--g-card2)}
+.adm-tab.active{background:linear-gradient(135deg,rgba(45,212,191,.9),rgba(56,189,248,.85))!important;color:#032229!important;border-color:transparent!important;box-shadow:0 8px 22px rgba(45,212,191,.3)!important;font-weight:800}
+.adm-primary{background:linear-gradient(135deg,#2dd4bf,#38bdf8)!important;color:#032229!important;font-weight:800;box-shadow:0 8px 22px rgba(45,212,191,.28)!important}
+.adm-btn,.adm-actions button{background:var(--g-card2)!important;border-color:var(--g-line)!important;color:var(--g-text)!important}
+.adm-btn:hover,.adm-actions button:hover{border-color:var(--g-teal)!important;background:rgba(45,212,191,.16)!important}
+.adm-input,.adm-select,.adm-login input,.adm-panel textarea,.adm-panel select{background:rgba(3,16,24,.5)!important;border-color:var(--g-line)!important;color:var(--g-text)!important}
+.adm-input:focus,.adm-login input:focus{border-color:var(--g-teal)!important;box-shadow:0 0 0 3px rgba(45,212,191,.16)!important}
+.adm-table th{color:var(--g-teal)}.adm-table td{color:var(--g-text)}.adm-table th,.adm-table td{border-bottom-color:rgba(255,255,255,.08)}
+.adm-table tbody tr:hover{background:rgba(45,212,191,.07)}
+.adm-muted,.adm-kpi small{color:var(--g-mute)!important}
+.adm-chart{background:rgba(3,16,24,.4)!important;border-color:var(--g-line)!important;border-radius:18px}
+.adm-kpi strong{color:#fff}
+@media(min-width:1000px){
+ #dashboard{display:grid;grid-template-columns:232px minmax(0,1fr);column-gap:18px;align-items:start}
+ #dashboard>.adm-top{grid-column:1/-1}
+ #dashboard>.adm-tabs{grid-column:1;grid-row:2/span 30;position:sticky;top:16px;display:flex;flex-direction:column;gap:6px;padding:10px;margin:0}
+ #dashboard>.adm-tabs .adm-tab{display:flex;align-items:center;gap:11px;text-align:left;padding:13px 14px;font-size:13px;width:100%}
+ #dashboard>.adm-tabs .adm-tab i{width:18px;text-align:center}
+ #dashboard>*:not(.adm-top):not(.adm-tabs){grid-column:2;min-width:0}
+ .adm-stats{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media(max-width:700px){.adm-top{border-radius:18px}.adm-hero h1{font-size:21px}.adm-stat strong{font-size:20px}}
+</style>
+<style id="digivex-admin-products-v8">
+.item-rows{display:grid;gap:8px;margin:6px 0}.item-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:6px;align-items:center}.item-row .adm-input{margin:0}
+.item-json{margin:4px 0 12px}.item-json summary{cursor:pointer;color:var(--g-mute,#aaa);font-size:12px;padding:6px 0}
+.prod-preview{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:4px 0 12px;border-radius:18px;background:linear-gradient(135deg,var(--pv,#9b7bff),rgba(0,0,0,.55));border:1px solid rgba(255,255,255,.16)}
+.prod-preview img{width:54px;height:54px;border-radius:14px;object-fit:cover}.prod-preview b{display:block;font-size:14px}.prod-preview span{font-size:12px;opacity:.8}
+select[data-status]{min-width:104px;padding:7px 8px}
+@media(max-width:700px){.item-row{grid-template-columns:1fr 1fr auto}.item-row [data-f=nama]{grid-column:1/-1}}
+</style>
+</head><body style="padding-bottom:20px"><div id="toastContainer"><i class="fa-solid fa-circle-info" id="toastIcon"></i><span id="toastMessage"></span></div>
 <section id="loginPanel" class="adm-login"><img class="adm-logo-img big" src="assets/digivex-logo.png" alt="DIGIVEX STORE" width="720" height="164"><h1>Admin DIGIVEX</h1><p class="adm-muted" style="text-align:center">Masuk menggunakan akun admin terdaftar.</p><form id="loginForm"><input id="email" type="email" placeholder="Email admin" required><input id="password" type="password" placeholder="Password" required><button class="adm-primary" style="width:100%">Masuk Dashboard</button></form><p class="adm-muted" style="text-align:center"><a href="index.html">Kembali ke toko</a></p></section>
 <section id="mfaPanel" class="adm-login" hidden><div class="adm-logo" style="margin:auto"><i class="fa-solid fa-lock"></i></div><h1>Verifikasi 2 langkah</h1><p class="adm-muted" id="mfaHelp" style="text-align:center"></p>
 <div id="mfaEnroll" hidden style="text-align:center"><a id="mfaOpen" class="adm-primary" style="display:block;text-decoration:none;margin:10px 0;text-align:center">Buka di aplikasi authenticator</a><p class="adm-muted">Atau masukkan kode ini secara manual:</p><code id="mfaSecret" style="word-break:break-all;user-select:all;display:block;margin:8px 0"></code><p class="adm-muted">Memakai komputer? Pindai QR ini:</p><img id="mfaQr" alt="QR code authenticator" style="width:180px;height:180px;background:#fff;padding:8px;border-radius:12px"></div>
 <form id="mfaForm"><input id="mfaCode" class="adm-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Kode 6 digit" required><button class="adm-primary" style="width:100%">Verifikasi</button></form>
 <p class="adm-muted" style="text-align:center"><a href="#" id="mfaLogout">Keluar</a></p></section>
 <main id="dashboard" class="adm-shell" hidden><header class="adm-top"><div class="adm-brand"><img class="adm-logo-img" src="assets/digivex-logo.png" alt="DIGIVEX STORE" width="720" height="164"><small>ADMIN CONTROL CENTER · V5</small></div><div class="adm-actions"><button class="adm-btn" id="refreshBtn"><i class="fa-solid fa-rotate"></i> Refresh</button><button class="adm-btn" id="logoutBtn">Keluar</button></div></header>
-<section class="adm-hero"><small>OVERVIEW / DASHBOARD</small><h1>Selamat datang, Admin</h1><p>Pantau transaksi dan kelola katalog DIGIVEX STORE dari satu tempat.</p></section>
+<section class="adm-hero"><small>OVERVIEW / DASHBOARD</small><h1 id="admGreeting">Selamat datang, Admin</h1><p>Pantau transaksi dan kelola katalog DIGIVEX STORE dari satu tempat.</p></section>
 <section class="adm-stats"><article class="adm-stat"><i class="fa-solid fa-receipt"></i><span>Total Pesanan</span><strong id="statOrders">—</strong></article><article class="adm-stat"><i class="fa-solid fa-wallet"></i><span>Pendapatan sukses</span><strong id="statRevenue">—</strong></article><article class="adm-stat"><i class="fa-solid fa-hourglass-half"></i><span>Menunggu</span><strong id="statPending">—</strong></article><article class="adm-stat"><i class="fa-solid fa-box"></i><span>Produk</span><strong id="statProducts">—</strong></article></section>
 <nav class="adm-tabs"><button class="adm-tab active" data-tab="orders"><i class="fa-solid fa-receipt"></i> Pesanan</button><button class="adm-tab" data-tab="chat" id="acTab"><i class="fa-solid fa-comments"></i> Chat <span class="ac-badge" id="acBadge" hidden></span></button><button class="adm-tab" data-tab="products"><i class="fa-solid fa-cubes"></i> Produk</button><button class="adm-tab" data-tab="customers"><i class="fa-solid fa-users"></i> Pelanggan</button><button class="adm-tab" data-tab="analytics"><i class="fa-solid fa-chart-line"></i> Analitik</button><button class="adm-tab" data-tab="history"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat</button><button class="adm-tab" data-tab="users"><i class="fa-solid fa-user-gear"></i> Akun</button><button class="adm-tab" data-tab="settings"><i class="fa-solid fa-gear"></i> Pengaturan</button></nav>
 <section id="view-orders" class="adm-view active adm-panel"><h2>Manajemen Pesanan</h2><p class="adm-muted">Perbarui status pesanan setelah pembayaran dan proses top up diverifikasi.</p><div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>WAKTU</th><th>PEMBELI</th><th>PRODUK</th><th>TARGET</th><th>TOTAL</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody id="ordersBody"><tr><td colspan="7">Memuat data…</td></tr></tbody></table></div></section>
 <section id="view-products" class="adm-view"><div class="adm-panel"><h2>Tambah Produk</h2><p class="adm-muted">Kolom kategori dan daftar item mengikuti struktur tabel products saat ini.</p><form id="productForm"><input class="adm-input" id="prodId" placeholder="ID unik, contoh: ml-new" required><input class="adm-input" id="prodName" placeholder="Nama produk" required><input class="adm-input" id="prodIcon" placeholder="Ikon Font Awesome, contoh: fa-gamepad" value="fa-gamepad"><input class="adm-input" id="prodCategory" placeholder="Kategori: Game / Pulsa / Data" required>
+<input class="adm-input" id="prodPublisher" placeholder="Pembuat game / publisher, contoh: Moonton" maxlength="60">
+<div class="adm-grid2"><select class="adm-select adm-input" id="prodStatus"><option value="active">Status: Aktif (bisa dibeli)</option><option value="soon">Status: Segera tersedia</option><option value="hidden">Status: Sembunyikan</option></select><input class="adm-input" id="prodSort" type="number" step="1" placeholder="Urutan (angka kecil tampil lebih dulu)" value="0"></div>
+<label class="adm-muted" for="prodColor">Warna aksen kartu</label><input class="adm-input" id="prodColor" type="color" value="#9b7bff" style="height:44px;padding:4px">
+<textarea class="adm-input" id="prodDesc" rows="3" maxlength="500" placeholder="Deskripsi produk (tampil di bagian &quot;Tentang&quot;, boleh kosong)"></textarea>
+<div class="prod-preview" id="prodPreview"><img id="ppImg" alt="" hidden><div><b id="ppName">Nama produk</b><span id="ppPub">Pembuat game</span></div></div>
+<label class="adm-muted">Daftar item / nominal</label>
+<div id="itemRows" class="item-rows"></div>
+<button type="button" class="adm-btn" id="addItemRowBtn" style="width:100%;margin:6px 0 10px"><i class="fa-solid fa-plus"></i> Tambah item</button>
 <label class="adm-muted" for="prodImageFile">Foto produk (bisa upload dari galeri HP)</label>
 <input class="adm-input" id="prodImageFile" type="file" accept="image/*">
 <div id="prodImagePreviewWrap" style="display:none;margin:4px 0 12px"><img id="prodImagePreview" alt="Pratinjau foto produk" style="width:112px;height:112px;object-fit:cover;border-radius:14px;border:1px solid var(--border)"><button type="button" class="adm-btn" id="removeProdImageBtn">Hapus foto</button></div>
 <input class="adm-input" id="prodImageUrl" placeholder="Atau URL gambar produk (opsional)">
-<textarea class="adm-input" id="prodItems" rows="4" placeholder='[{"nama":"5 Diamond","harga":1000,"modal":800}] (modal opsional untuk hitung keuntungan)' required></textarea><button type="button" class="adm-btn" id="fillMlCatalogBtn" style="margin:8px 0 12px;width:100%"><i class="fa-solid fa-gem"></i> Isi Daftar Diamond Mobile Legends</button><button class="adm-primary" id="saveProductBtn">Simpan Produk</button> <button type="button" class="adm-btn" id="cancelEditBtn" hidden>Batal Edit</button></form></div><div class="adm-panel" style="margin-top:14px"><h2>Katalog Produk</h2><div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>FOTO</th><th>ID</th><th>NAMA</th><th>KATEGORI</th><th>ITEM</th><th>AKSI</th></tr></thead><tbody id="productsBody"></tbody></table></div></div></section><section id="view-customers" class="adm-view adm-panel"><h2>Data Pelanggan</h2><p class="adm-muted">Daftar profil yang tersedia di tabel profiles. Halaman ini hanya menampilkan data, tidak mengubah akun Auth.</p><div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>NAMA</th><th>EMAIL</th><th>USER ID</th></tr></thead><tbody id="customersBody"><tr><td colspan="3">Memuat data…</td></tr></tbody></table></div></section>
+<details class="item-json"><summary>Mode JSON (lanjutan)</summary><textarea class="adm-input" id="prodItems" rows="4" placeholder='[{"nama":"5 Diamond","harga":1000,"modal":800}] (modal opsional untuk hitung keuntungan)'></textarea></details><button type="button" class="adm-btn" id="fillMlCatalogBtn" style="margin:8px 0 12px;width:100%"><i class="fa-solid fa-gem"></i> Isi Daftar Diamond Mobile Legends</button><button class="adm-primary" id="saveProductBtn">Simpan Produk</button> <button type="button" class="adm-btn" id="cancelEditBtn" hidden>Batal Edit</button></form></div><div class="adm-panel" style="margin-top:14px"><h2>Katalog Produk</h2><input id="prodSearch" class="adm-input" style="max-width:360px" placeholder="Cari nama, ID, atau pembuat…"><div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>FOTO</th><th>ID</th><th>NAMA</th><th>PEMBUAT</th><th>KATEGORI</th><th>ITEM</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody id="productsBody"></tbody></table></div></div></section><section id="view-customers" class="adm-view adm-panel"><h2>Data Pelanggan</h2><p class="adm-muted">Daftar profil yang tersedia di tabel profiles. Halaman ini hanya menampilkan data, tidak mengubah akun Auth.</p><div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>NAMA</th><th>EMAIL</th><th>USER ID</th></tr></thead><tbody id="customersBody"><tr><td colspan="3">Memuat data…</td></tr></tbody></table></div></section>
 <section id="view-analytics" class="adm-view"><div class="adm-panel"><h2>Analitik Penjualan</h2><p class="adm-muted">Penjualan sukses berdasarkan tanggal transaksi.</p><div class="adm-toolbar"><select id="chartPeriod" class="adm-select"><option value="7">7 hari terakhir</option><option value="30">30 hari terakhir</option><option value="month">12 bulan terakhir</option></select><button class="adm-btn" id="chartRefresh">Perbarui</button></div><canvas id="salesChart" class="adm-chart" width="900" height="280"></canvas><div class="adm-grid2" style="margin-top:12px"><div class="adm-kpi"><small>Transaksi sukses</small><strong id="analyticsCount">0</strong></div><div class="adm-kpi"><small>Omzet sukses</small><strong id="analyticsRevenue">Rp0</strong></div></div></div><div class="adm-panel" style="margin-top:14px"><h2>Keuntungan Toko</h2><p class="adm-muted">Harga jual dikurangi harga modal item.</p><div class="adm-grid2"><div class="adm-kpi"><small>Keuntungan tercatat</small><strong id="profitTotal">—</strong></div><div class="adm-kpi"><small>Tanpa data modal</small><strong id="profitMissing">—</strong></div></div><p class="adm-note" style="margin-top:12px">Isi nilai <b>modal</b> pada JSON setiap item produk dan jalankan supabase-v6-migration.sql. Pesanan lama tanpa data modal tidak bisa dihitung.</p></div></section>
 <section id="view-history" class="adm-view adm-panel"><h2>Riwayat Transaksi</h2><div class="adm-toolbar"><input id="historySearch" class="adm-input" style="max-width:360px;margin:0" placeholder="Cari nama, produk, ID tujuan…"><select id="historyStatus" class="adm-select"><option value="">Semua status</option><option>Pending</option><option>Diproses</option><option>Sukses</option><option>Gagal</option></select></div><div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>WAKTU</th><th>PEMBELI</th><th>PRODUK</th><th>TARGET</th><th>TOTAL</th><th>STATUS</th></tr></thead><tbody id="historyBody"></tbody></table></div></section>
 <section id="view-chat" class="adm-view adm-panel"><h2>Chat Pelanggan</h2><p class="adm-muted">Balas pesan pelanggan di sini. Pesan baru muncul otomatis.</p>
@@ -317,12 +378,14 @@ document.getElementById('loginForm').onsubmit=async e=>{e.preventDefault();const
 document.getElementById('logoutBtn').onclick=async()=>{await sb.auth.signOut();location.reload();};
 document.getElementById('refreshBtn').onclick=refreshAll;
 document.getElementById('ordersBody').onclick=e=>{const b=e.target.closest('button[data-s]');if(b)setStatus(b.dataset.id,b.dataset.s);};
-document.getElementById('productsBody').onclick=e=>{const edit=e.target.closest('button[data-edit]');const del=e.target.closest('button[data-del]');if(edit)startEditProduct(edit.dataset.edit);if(del)deleteProduct(del.dataset.del);};
+document.getElementById('productsBody').onclick=e=>{const edit=e.target.closest('button[data-edit]');const del=e.target.closest('button[data-del]');const dup=e.target.closest('button[data-dup]');if(edit)startEditProduct(edit.dataset.edit);if(dup)dupProduct(dup.dataset.dup);if(del)deleteProduct(del.dataset.del);};
+document.getElementById('productsBody').onchange=async e=>{const sel=e.target.closest('select[data-status]');if(!sel)return;const {error}=await sb.from('products').update({status:sel.value}).eq('id',sel.dataset.status);if(error){toast(error.message.includes('status')?'Jalankan supabase-v8-product-fields.sql di Supabase dulu.':error.message,'error');await loadProducts();return;}toast('Status produk diperbarui.','info');const r=(window.productRows||[]).find(x=>String(x.id)===sel.dataset.status);if(r)r.status=sel.value;};
 document.querySelectorAll('.adm-tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.adm-tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.adm-view').forEach(x=>x.classList.toggle('active',x.id==='view-'+b.dataset.tab));});
 async function refreshAll(){await Promise.all([loadOrders(),loadProducts(),loadCustomers()]);await Promise.all([loadAnalytics(),loadUsers()]);renderHistory();}
 async function loadOrders(){const body=document.getElementById('ordersBody');const {data,error}=await sb.from('orders_admin').select('*').order('created_at',{ascending:false}).limit(200);if(error){body.innerHTML='<tr><td colspan="7">Gagal memuat: '+escapeHtml(error.message)+'</td></tr>';return;}const rows=data||[];window.orderRows=rows;document.getElementById('statOrders').textContent=rows.length;document.getElementById('statPending').textContent=rows.filter(x=>(x.status||'Pending')==='Pending').length;document.getElementById('statRevenue').textContent=money(rows.filter(x=>x.status==='Sukses').reduce((a,x)=>a+Number(x.price||0),0));body.innerHTML=rows.length?rows.map(o=>`<tr><td>${new Date(o.created_at).toLocaleString('id-ID')}</td><td>${escapeHtml(o.user_name||'—')}</td><td>${escapeHtml((o.product_name||'')+' '+(o.item_name||''))}</td><td>${escapeHtml(o.target_id||'—')}</td><td>${money(o.price)}</td><td><span class="adm-status">${escapeHtml(o.status||'Pending')}</span></td><td><div class="adm-actions"><button data-id="${escapeHtml(o.id)}" data-s="Diproses">Proses</button>${window.DIGIVEX_PAYMENT_ENABLED?'':`<button data-id="${escapeHtml(o.id)}" data-s="Sukses">Sukses</button>`}<button data-id="${escapeHtml(o.id)}" data-s="Gagal">Gagal</button></div></td></tr>`).join(''):'<tr><td colspan="7">Belum ada pesanan.</td></tr>';if(document.getElementById('historyBody'))renderHistory();if(document.getElementById('salesChart'))loadAnalytics();}
 async function setStatus(id,status){const {error}=await sb.from('orders').update({status}).eq('id',id);if(error){toast(error.message,'error');return;}toast('Status pesanan diperbarui.');await loadOrders();}
-async function loadProducts(){const body=document.getElementById('productsBody');const {data,error}=await sb.from('products').select('*').order('nama');if(error){body.innerHTML='<tr><td colspan="6">'+escapeHtml(error.message)+'</td></tr>';return;}document.getElementById('statProducts').textContent=(data||[]).length;window.productRows=data||[];body.innerHTML=window.productRows.map(p=>`<tr><td>${p.image_url?`<img src="${escapeHtml(p.image_url)}" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:9px">`:'—'}</td><td>${escapeHtml(p.id)}</td><td>${escapeHtml(p.nama)}</td><td>${escapeHtml(p.kategori||'—')}</td><td>${Array.isArray(p.items)?p.items.length:0} item</td><td><div class="adm-actions"><button data-edit="${escapeHtml(p.id)}">Edit</button><button data-del="${escapeHtml(p.id)}">Hapus</button></div></td></tr>`).join('')||'<tr><td colspan="6">Belum ada produk.</td></tr>';}
+async function loadProducts(){const body=document.getElementById('productsBody');const {data,error}=await sb.from('products').select('*').order('nama');if(error){body.innerHTML='<tr><td colspan="8">'+escapeHtml(error.message)+'</td></tr>';return;}document.getElementById('statProducts').textContent=(data||[]).length;window.productRows=(data||[]).sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0)||String(a.nama).localeCompare(String(b.nama)));renderProductRows();}
+function renderProductRows(){const body=document.getElementById('productsBody');const q=(document.getElementById('prodSearch')?.value||'').toLowerCase();const st={active:'Aktif',soon:'Segera',hidden:'Sembunyi'};const rows=(window.productRows||[]).filter(p=>!q||[p.nama,p.id,p.publisher].some(v=>String(v||'').toLowerCase().includes(q)));body.innerHTML=rows.map(p=>{const cur=p.status||'active';return `<tr><td>${p.image_url?`<img src="${escapeHtml(p.image_url)}" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:9px">`:'—'}</td><td>${escapeHtml(p.id)}</td><td>${escapeHtml(p.nama)}</td><td>${escapeHtml(p.publisher||'—')}</td><td>${escapeHtml(p.kategori||'—')}</td><td>${Array.isArray(p.items)?p.items.length:0} item</td><td><select class="adm-select" data-status="${escapeHtml(p.id)}">${Object.keys(st).map(k=>`<option value="${k}"${k===cur?' selected':''}>${st[k]}</option>`).join('')}</select></td><td><div class="adm-actions"><button data-edit="${escapeHtml(p.id)}">Edit</button><button data-dup="${escapeHtml(p.id)}">Salin</button><button data-del="${escapeHtml(p.id)}">Hapus</button></div></td></tr>`;}).join('')||'<tr><td colspan="8">Belum ada produk.</td></tr>';}
 let editingProductId = null;
 const productForm = document.getElementById('productForm');
 const productIdInput = document.getElementById('prodId');
@@ -338,6 +401,7 @@ async function startEditProduct(id){
   document.getElementById('prodName').value=p.nama||'';
   document.getElementById('prodIcon').value=p.icon||'fa-gamepad';
   document.getElementById('prodCategory').value=p.kategori||'Game';
+  document.getElementById('prodPublisher').value=p.publisher||'';document.getElementById('prodStatus').value=p.status||'active';document.getElementById('prodSort').value=p.sort_order||0;document.getElementById('prodColor').value=/^#[0-9a-f]{6}$/i.test(p.color||'')?p.color:'#9b7bff';document.getElementById('prodDesc').value=p.description||'';
   let merged=p.items||[];
   try{const {data:cs}=await sb.from('product_costs').select('item_name,modal').eq('product_id',String(p.id));const m=new Map((cs||[]).map(c=>[c.item_name,Number(c.modal)]));merged=(p.items||[]).map(i=>m.has(i.nama)?{...i,modal:m.get(i.nama)}:i);}catch(_){}
   document.getElementById('prodItems').value=JSON.stringify(merged,null,2);
@@ -348,12 +412,13 @@ async function startEditProduct(id){
   productForm.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function resetProductEditor(){
-  editingProductId=null;productForm.reset();productIdInput.readOnly=false;
+  editingProductId=null;productForm.reset();productIdInput.readOnly=false;document.getElementById('prodItems').value='';document.getElementById('prodColor').value='#9b7bff';
   document.getElementById('prodIcon').value='fa-gamepad';
   selectedProductImageFile=null;productImageFile.value='';productImageUrl.value='';showProductImage('');
   saveProductBtn.textContent='Simpan Produk';cancelEditBtn.hidden=true;
 }
 cancelEditBtn.onclick=resetProductEditor;
+async function dupProduct(id){await startEditProduct(id);editingProductId=null;productIdInput.readOnly=false;productIdInput.value=String(id)+'-salinan';saveProductBtn.textContent='Simpan Produk';toast('Produk disalin. Ubah ID dan nama, lalu simpan.','info');}
 
 // Isi katalog Diamond ML ke FORM PRODUK YANG SUDAH ADA (tidak membuat halaman baru).
 const fillMlCatalogBtn=document.getElementById('fillMlCatalogBtn');
@@ -363,7 +428,7 @@ if(fillMlCatalogBtn){
     const existing=(window.productRows||[]).find(p=>String(p.nama||'').toLowerCase().includes('mobile legends'));
     if(existing){
       await startEditProduct(existing.id);
-      document.getElementById('prodItems').value=mlItems;
+      document.getElementById('prodItems').value=mlItems;{const pb=document.getElementById('prodPublisher');if(pb&&!pb.value)pb.value='Moonton';}
       if(!productImageUrl.value.trim()) productImageUrl.value='assets/banner-ml.jpg';
       showProductImage(productImageUrl.value.trim());
       toast('Produk Mobile Legends ditemukan. Daftar Diamond sudah diisi; tekan Simpan Perubahan.','info');
@@ -376,7 +441,7 @@ if(fillMlCatalogBtn){
     document.getElementById('prodCategory').value='Game';
     productImageUrl.value='assets/banner-ml.jpg';
     showProductImage('assets/banner-ml.jpg');
-    document.getElementById('prodItems').value=mlItems;
+    document.getElementById('prodItems').value=mlItems;{const pb=document.getElementById('prodPublisher');if(pb&&!pb.value)pb.value='Moonton';}
     toast('Daftar Diamond Mobile Legends sudah diisi. Periksa harga lalu tekan Simpan Produk.','info');
     productForm.scrollIntoView({behavior:'smooth',block:'start'});
   });
@@ -434,13 +499,14 @@ productForm.onsubmit=async e=>{
     if(upload.error){saveProductBtn.disabled=false;toast('Upload gambar gagal: '+upload.error.message,'error');return;}
     imageUrl=sb.storage.from('product-images').getPublicUrl(objectPath).data.publicUrl;
   }
-  const row={id:productIdInput.value.trim(),nama:document.getElementById('prodName').value.trim(),icon,kategori:document.getElementById('prodCategory').value.trim(),items,image_url:imageUrl||null};
+  const colorVal=document.getElementById('prodColor').value;
+  const row={id:productIdInput.value.trim(),nama:document.getElementById('prodName').value.trim(),icon,kategori:document.getElementById('prodCategory').value.trim(),items,image_url:imageUrl||null,publisher:document.getElementById('prodPublisher').value.trim()||null,description:document.getElementById('prodDesc').value.trim()||null,color:/^#[0-9a-f]{6}$/i.test(colorVal)?colorVal:null,status:document.getElementById('prodStatus').value,sort_order:parseInt(document.getElementById('prodSort').value,10)||0};
   if(!row.id||!row.nama||!row.kategori){saveProductBtn.disabled=false;toast('Lengkapi ID, nama, dan kategori produk.','error');return;}
   const result=editingProductId
-    ? await sb.from('products').update({nama:row.nama,icon:row.icon,kategori:row.kategori,items:row.items,image_url:row.image_url}).eq('id',editingProductId)
+    ? await sb.from('products').update({nama:row.nama,icon:row.icon,kategori:row.kategori,items:row.items,image_url:row.image_url,publisher:row.publisher,description:row.description,color:row.color,status:row.status,sort_order:row.sort_order}).eq('id',editingProductId)
     : await sb.from('products').insert(row);
   saveProductBtn.disabled=false;
-  if(result.error){toast(result.error.message,'error');return;}
+  if(result.error){toast(/column|schema cache/i.test(result.error.message)?'Kolom baru belum ada. Jalankan supabase-v8-product-fields.sql di Supabase SQL Editor lalu coba lagi.':result.error.message,'error');return;}
   {const pid=editingProductId||row.id;const del=await sb.from('product_costs').delete().eq('product_id',pid);
    if(del.error)toast('Produk tersimpan, modal gagal diperbarui: '+del.error.message,'error');
    else if(costs.length){const ins=await sb.from('product_costs').insert(costs.map(c=>({product_id:pid,...c})));if(ins.error)toast('Produk tersimpan, modal gagal disimpan: '+ins.error.message,'error');}}
@@ -467,7 +533,7 @@ async function deleteProduct(id){
 function renderHistory(){const q=(document.getElementById('historySearch')?.value||'').toLowerCase(),st=document.getElementById('historyStatus')?.value||'',body=document.getElementById('historyBody');if(!body)return;const rows=(window.orderRows||[]).filter(o=>(!st||(o.status||'Pending')===st)&&(!q||[o.user_name,o.product_name,o.item_name,o.target_id,o.id].some(v=>String(v||'').toLowerCase().includes(q))));body.innerHTML=rows.map(o=>`<tr><td>${new Date(o.created_at).toLocaleString('id-ID')}</td><td>${escapeHtml(o.user_name||'—')}</td><td>${escapeHtml((o.product_name||'')+' '+(o.item_name||''))}</td><td>${escapeHtml(o.target_id||'—')}</td><td>${money(o.price)}</td><td>${escapeHtml(o.status||'Pending')}</td></tr>`).join('')||'<tr><td colspan="6">Tidak ada transaksi.</td></tr>';}
 document.getElementById('historySearch')?.addEventListener('input',renderHistory);document.getElementById('historyStatus')?.addEventListener('change',renderHistory);document.getElementById('chartRefresh')?.addEventListener('click',loadAnalytics);document.getElementById('chartPeriod')?.addEventListener('change',loadAnalytics);
 async function loadAnalytics(){const rows=window.orderRows||[],period=document.getElementById('chartPeriod')?.value||'7',now=new Date();let labels=[],vals=[];if(period==='month'){for(let i=11;i>=0;i--){let d=new Date(now.getFullYear(),now.getMonth()-i,1);labels.push(d.toLocaleDateString('id-ID',{month:'short'}));vals.push(0);}rows.filter(o=>o.status==='Sukses').forEach(o=>{let d=new Date(o.created_at),diff=(now.getFullYear()-d.getFullYear())*12+now.getMonth()-d.getMonth();if(diff>=0&&diff<12)vals[11-diff]+=Number(o.price)||0;});}else{let n=Number(period);for(let i=n-1;i>=0;i--){let d=new Date(now);d.setDate(now.getDate()-i);labels.push(d.toLocaleDateString('id-ID',{day:'2-digit',month:'short'}));vals.push(0);}rows.filter(o=>o.status==='Sukses').forEach(o=>{let d=new Date(o.created_at),diff=Math.floor((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/86400000);if(diff>=0&&diff<n)vals[n-1-diff]+=Number(o.price)||0;});}const ok=rows.filter(o=>o.status==='Sukses');document.getElementById('analyticsCount').textContent=ok.length;document.getElementById('analyticsRevenue').textContent=money(ok.reduce((a,o)=>a+(Number(o.price)||0),0));let known=ok.filter(o=>o.cost_price!==null&&o.cost_price!==undefined&&Number.isFinite(Number(o.cost_price)));document.getElementById('profitTotal').textContent=known.length?money(known.reduce((a,o)=>a+(Number(o.price)||0)-(Number(o.cost_price)||0),0)):'Belum tersedia';document.getElementById('profitMissing').textContent=ok.length-known.length;drawSalesChart(labels,vals);}
-function drawSalesChart(labels,vals){let c=document.getElementById('salesChart');if(!c)return;let x=c.getContext('2d'),w=c.width,h=c.height,p={l:76,r:18,t:20,b:40},max=Math.max(1,...vals)*1.15;x.clearRect(0,0,w,h);x.fillStyle='#0c0b16';x.fillRect(0,0,w,h);x.font='12px system-ui';for(let i=0;i<=4;i++){let y=p.t+(h-p.t-p.b)*i/4;x.strokeStyle='rgba(167,139,250,.18)';x.beginPath();x.moveTo(p.l,y);x.lineTo(w-p.r,y);x.stroke();x.fillStyle='#aaa2c5';x.fillText(money(max*(4-i)/4).replace(',00',''),5,y+4);}let step=(w-p.l-p.r)/Math.max(1,labels.length-1);x.beginPath();vals.forEach((v,i)=>{let xx=p.l+i*step,yy=h-p.b-v/max*(h-p.t-p.b);i?x.lineTo(xx,yy):x.moveTo(xx,yy);});x.strokeStyle='#a78bfa';x.lineWidth=3;x.stroke();vals.forEach((v,i)=>{let xx=p.l+i*step,yy=h-p.b-v/max*(h-p.t-p.b);x.beginPath();x.arc(xx,yy,4,0,Math.PI*2);x.fillStyle='#38bdf8';x.fill();if(labels.length<=12||i%Math.ceil(labels.length/7)===0){x.fillStyle='#aaa2c5';x.fillText(labels[i],xx-15,h-14);}});}
+function drawSalesChart(labels,vals){let c=document.getElementById('salesChart');if(!c)return;let x=c.getContext('2d'),w=c.width,h=c.height,p={l:76,r:18,t:20,b:40},max=Math.max(1,...vals)*1.15;x.clearRect(0,0,w,h);x.font='12px system-ui';for(let i=0;i<=4;i++){let y=p.t+(h-p.t-p.b)*i/4;x.strokeStyle='rgba(255,255,255,.10)';x.beginPath();x.moveTo(p.l,y);x.lineTo(w-p.r,y);x.stroke();x.fillStyle='rgba(226,238,255,.6)';x.fillText(money(max*(4-i)/4).replace(',00',''),5,y+4);}let step=(w-p.l-p.r)/Math.max(1,labels.length-1);x.beginPath();vals.forEach((v,i)=>{let xx=p.l+i*step,yy=h-p.b-v/max*(h-p.t-p.b);i?x.lineTo(xx,yy):x.moveTo(xx,yy);});x.strokeStyle='#2dd4bf';x.lineWidth=3;x.stroke();vals.forEach((v,i)=>{let xx=p.l+i*step,yy=h-p.b-v/max*(h-p.t-p.b);x.beginPath();x.arc(xx,yy,4,0,Math.PI*2);x.fillStyle='#38bdf8';x.fill();if(labels.length<=12||i%Math.ceil(labels.length/7)===0){x.fillStyle='#aaa2c5';x.fillText(labels[i],xx-15,h-14);}});}
 async function loadUsers(){let b=document.getElementById('usersBody');if(!b)return;let [{data:p,error:e1},{data:r,error:e2}]=await Promise.all([sb.from('profiles').select('id,full_name,email').order('full_name').limit(500),sb.from('user_roles').select('user_id,role').limit(500)]);if(e1){b.innerHTML=`<tr><td colspan="4">${escapeHtml(e1.message)}</td></tr>`;return;}let m=new Map((r||[]).map(x=>[x.user_id,x.role]));window.userRows=(p||[]).map(u=>({...u,role:m.get(u.id)||'user'}));renderUsers();if(e2)toast('Role tidak dapat dibaca: '+e2.message,'error');}
 function renderUsers(){let q=(document.getElementById('userSearch')?.value||'').toLowerCase(),b=document.getElementById('usersBody');if(!b)return;let rows=(window.userRows||[]).filter(u=>[u.full_name,u.email,u.role,u.id].some(v=>String(v||'').toLowerCase().includes(q)));b.innerHTML=rows.map(u=>`<tr><td>${escapeHtml(u.full_name||'—')}</td><td>${escapeHtml(u.email||'—')}</td><td>${escapeHtml(u.role)}</td><td><small>${escapeHtml(u.id)}</small></td></tr>`).join('')||'<tr><td colspan="4">Tidak ada akun.</td></tr>';}
 document.getElementById('userSearch')?.addEventListener('input',renderUsers);
@@ -656,6 +722,28 @@ $('acFile').addEventListener('change',e=>pickFile(e.target.files&&e.target.files
 $('acPrevX').addEventListener('click',clearPending);
 $('acTab').addEventListener('click',()=>{loadConvs();if(current){loadThread(current);markRead(current);}});
 const w=setInterval(()=>{const d=$('dashboard');if(d&&!d.hidden){clearInterval(w);start();}},800);
+})();
+</script>
+<script>(function(){var h=new Date().getHours(),g=h<11?'Selamat pagi':h<15?'Selamat siang':h<19?'Selamat sore':'Selamat malam';var t=setInterval(function(){var e=document.getElementById('adminIdentity'),n=document.getElementById('admGreeting');if(!n)return clearInterval(t);var m=e&&e.textContent&&e.textContent!=='—'&&e.textContent!=='Admin'?e.textContent.split('@')[0]:'Admin';n.textContent=g+', '+m;if(m!=='Admin')clearInterval(t);},700);})();</script>
+<script>
+(function(){
+const ta=document.getElementById('prodItems'),box=document.getElementById('itemRows');if(!ta||!box)return;
+const proto=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value');let syncing=false;
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function parse(){try{const a=JSON.parse(proto.get.call(ta)||'[]');return Array.isArray(a)?a:null;}catch(_){return null;}}
+function row(it,i){const ex={};Object.keys(it||{}).forEach(k=>{if(!['nama','harga','modal'].includes(k))ex[k]=it[k];});return `<div class="item-row" data-extra="${esc(JSON.stringify(ex))}"><input class="adm-input" data-f="nama" placeholder="Nama item, mis. 86 Diamond" value="${esc(it&&it.nama)}"><input class="adm-input" data-f="harga" type="number" min="1" inputmode="numeric" placeholder="Harga jual" value="${esc(it&&it.harga)}"><input class="adm-input" data-f="modal" type="number" min="0" inputmode="numeric" placeholder="Modal" value="${esc(it&&it.modal)}"><button type="button" class="adm-btn" data-rm="${i}" aria-label="Hapus item"><i class="fa-solid fa-trash"></i></button></div>`;}
+function render(){const a=parse();if(a===null){box.innerHTML='<p class="adm-muted">JSON belum valid. Perbaiki di Mode JSON.</p>';return;}box.innerHTML=a.length?a.map(row).join(''):'<p class="adm-muted">Belum ada item. Tekan "Tambah item".</p>';}
+function write(){const rows=[...box.querySelectorAll('.item-row')].map(r=>{let o={};try{o=JSON.parse(r.dataset.extra||'{}');}catch(_){}o.nama=r.querySelector('[data-f=nama]').value;o.harga=Number(r.querySelector('[data-f=harga]').value)||0;const m=r.querySelector('[data-f=modal]').value;if(m!=='')o.modal=Number(m);else delete o.modal;return o;});syncing=true;proto.set.call(ta,JSON.stringify(rows,null,2));syncing=false;}
+Object.defineProperty(ta,'value',{configurable:true,get(){return proto.get.call(this);},set(v){proto.set.call(this,v);if(!syncing)render();}});
+ta.addEventListener('input',render);box.addEventListener('input',write);
+box.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;b.closest('.item-row').remove();write();if(!box.querySelector('.item-row'))render();});
+document.getElementById('addItemRowBtn').addEventListener('click',()=>{const a=parse()||[];a.push({nama:'',harga:''});ta.value=JSON.stringify(a);write();render();const l=box.querySelectorAll('.item-row');l[l.length-1]?.querySelector('input')?.focus();});
+// pratinjau kartu
+const pn=document.getElementById('prodName'),pp=document.getElementById('prodPublisher'),pi=document.getElementById('prodImageUrl'),pc=document.getElementById('prodColor');
+function prev(){document.getElementById('ppName').textContent=pn.value||'Nama produk';document.getElementById('ppPub').textContent=pp.value||'Pembuat game';const im=document.getElementById('ppImg'),u=(pi&&pi.value)||(document.getElementById('prodImagePreview')||{}).src||'';if(u){im.src=u;im.hidden=false;}else im.hidden=true;document.getElementById('prodPreview').style.setProperty('--pv',pc.value);}
+[pn,pp,pi,pc].forEach(x=>x&&x.addEventListener('input',prev));setInterval(prev,1200);
+document.getElementById('prodSearch')?.addEventListener('input',()=>window.renderProductRows&&renderProductRows());
+render();prev();
 })();
 </script>
 </body></html>
