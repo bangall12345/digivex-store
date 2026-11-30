@@ -88,8 +88,8 @@
         <div id="page-tracking" class="page">
             <h3 class="section-title">Lacak Pesanan</h3>
             <div class="tracking-box">
-                <p style="font-size:13px; color:var(--text-muted); margin-bottom:15px;">Masukkan Nomor Invoice atau ID Tujuan Anda.</p>
-                <input type="text" id="trackingInput" class="form-input" placeholder="Contoh: INV-12345 atau 12345678">
+                <p style="font-size:13px; color:var(--text-muted); margin-bottom:15px;">Pesanan yang kamu buat di perangkat ini muncul otomatis. Cari dengan ID tujuan atau nomor invoice.</p>
+                <input type="text" id="trackingInput" class="form-input" placeholder="Contoh: DGX1A2B3C4D5E atau 12345678">
                 <button class="btn-submit" onclick="lacakPesanan()">Cari Pesanan</button>
             </div>
             <div id="trackingResult" style="margin-top:20px;"></div>
@@ -107,7 +107,7 @@
             <div class="profile-box">
                 <i class="fa-solid fa-circle-user"></i>
                 <h3 id="profileNameDisplay">Pengunjung</h3>
-                <p id="guestAccountNote" class="profile-caption">Jelajahi toko tanpa login. Masuk hanya saat ingin membeli.</p>
+                <p id="guestAccountNote" class="profile-caption">Beli tanpa login. Masuk (opsional) untuk menyimpan riwayat di semua perangkat dan mendapat info promo.</p>
                 <a id="loginAccountBtn" class="btn-submit" href="login.html" style="display:block;margin-top:20px;text-decoration:none;">Masuk / Daftar</a>
                 <button id="logoutAccountBtn" class="btn-logout" onclick="prosesLogout()" hidden><i class="fa-solid fa-arrow-right-from-bracket"></i> Keluar Akun</button>
             </div>
