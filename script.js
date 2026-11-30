@@ -100,7 +100,8 @@ async function loadProductsFromDB() {
         if (data.length === 0) {
             container.innerHTML = '<p style="color:orange; text-align:center;">Database kosong.</p>';
         } else {
-            dataGame = data;
+            dataGame = data.filter(g => g.status !== 'hidden')
+                .sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0) || String(a.nama).localeCompare(String(b.nama)));
         }
         filterKategori('Game', null);
     } catch (err) {
@@ -152,6 +153,35 @@ function filterKategori(kategori, element) {
     renderProductGrid();
 }
 
+// ===== PUBLISHER / PEMBUAT GAME (seperti Ourastore: tampil nama pembuat game, bukan nama toko) =====
+const PUBLISHER_MAP = [
+    [/mobile\s*-?_?legends|\bmlbb\b/, 'Moonton'],
+    [/magic\s*-?_?chess/, 'Vizta Games'],
+    [/pubg/, 'Tencent Games'],
+    [/free\s*-?_?fire/, 'Garena'],
+    [/valorant|league\s*of\s*legends|wild\s*rift/, 'Riot Games'],
+    [/genshin|honkai|zenless/, 'HoYoverse'],
+    [/steam/, 'Valve'],
+    [/roblox/, 'Roblox Corporation'],
+    [/efootball|\bpes\b/, 'Konami'],
+    [/call\s*of\s*duty|codm/, 'Activision'],
+    [/honor\s*of\s*kings/, 'Level Infinite']
+];
+function publisherOf(g) {
+    const explicit = String((g && g.publisher) || '').trim();
+    if (explicit && !/^digivex(\s*store)?$/i.test(explicit)) return explicit;
+    const key = String((g && g.nama) || '').toLowerCase() + ' ' + String((g && (g.id || '')) || '').toLowerCase();
+    const hit = PUBLISHER_MAP.find(([re]) => re.test(key));
+    return hit ? hit[1] : 'Top Up Game';
+}
+function prettyName(n) {
+    const t = String(n || 'Produk').trim();
+    if (!/[-_]/.test(t) || /\s/.test(t)) return t;
+    return t.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+}
+const normName = n => String(n || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const sameGame = (a, b) => { const x = normName(a), y = normName(b); return !!x && !!y && (x === y || x.includes(y) || y.includes(x)); };
+
 // Fungsi Render Produk dan Pencarian
 const katalogTambahan = {
     Pulsa: [
@@ -185,14 +215,17 @@ function renderProductGrid() {
     };
 
     const filteredData = dataGame.filter(g =>
+        g.status !== 'soon' &&
         (String(g.kategori || 'Game').toLowerCase() === 'game') &&
         String(g.nama || '').toLowerCase().includes(keyword)
     );
 
-    const suggestions = (katalogTambahan[currentKategori] || []).filter(item =>
-        !dataGame.some(g => { const n = String(g.nama || '').toLowerCase(); const target = item.nama.toLowerCase(); return n === target || n.includes(target) || target.includes(n); }) &&
+    const dbSoonGrid = dataGame.filter(g => g.status === 'soon' && String(g.kategori || 'Game').toLowerCase() === currentKategori.toLowerCase() && String(g.nama || '').toLowerCase().includes(keyword))
+        .map(g => ({ nama: prettyName(g.nama), publisher: g.publisher, id: g.id, image: g.image_url, color: safeColor(g.color, '#9b7bff'), icon: safeIcon(g.icon, 'fa-gamepad') }));
+    const suggestions = dbSoonGrid.concat((katalogTambahan[currentKategori] || []).filter(item =>
+        !dataGame.some(g => sameGame(g.nama, item.nama) || sameGame(g.id, item.nama)) &&
         item.nama.toLowerCase().includes(keyword)
-    );
+    ));
 
     if (filteredData.length === 0 && suggestions.length === 0) {
         container.innerHTML = '<p class="empty-catalog">Produk tidak ditemukan.</p>';
@@ -209,12 +242,13 @@ function renderProductGrid() {
 
     filteredData.forEach(g => {
         const id = escapeHtml(g.id);
-        const name = escapeHtml(g.nama || 'Produk');
+        const name = escapeHtml(prettyName(g.nama));
+        const pubName = escapeHtml(publisherOf(g));
         const artwork = artworkFor(g.nama, g.kategori || currentKategori);
         container.innerHTML += `
             <div class="product-card ${(g.image_url || artwork) ? 'has-artwork' : ''}" data-id="${id}" style="--product-color:${safeColor(g.color, '#9b7bff')};">
                 ${g.image_url ? `<img class="product-artwork admin-product-image" src="${escapeHtml(g.image_url)}" alt="Foto ${name}" loading="lazy" onerror="var p=this.parentElement;this.remove();if(p)p.classList.remove('has-artwork');">` : artwork ? `<img class="product-artwork" src="${artwork}" alt="Artwork ${name}" loading="lazy" onerror="var p=this.parentElement;this.remove();if(p)p.classList.remove('has-artwork');">` : `<i class="fa-solid ${safeIcon(g.icon, 'fa-gamepad')} product-icon"></i>`}
-                <div class="product-info"><h4>${name}</h4></div>
+                <div class="product-info"><h4>${name}</h4><small>${pubName}</small></div>
             </div>`;
     });
 
@@ -224,7 +258,7 @@ function renderProductGrid() {
         container.innerHTML += `
             <div class="product-card catalog-suggestion ${artwork ? 'has-artwork' : ''}" data-soon="${name}" style="--product-color:${item.color};">
                 ${artwork ? `<img class="product-artwork" src="${artwork}" alt="Artwork ${name}" loading="lazy" onerror="var p=this.parentElement;this.remove();if(p)p.classList.remove('has-artwork');">` : `<i class="fa-solid ${item.icon} product-icon"></i>`}
-                <div class="product-info"><h4>${name}</h4><small>Segera tersedia</small></div>
+                <div class="product-info"><h4>${name}</h4><small>${escapeHtml(publisherOf(item))}</small><em class="soon-tag">Segera</em></div>
             </div>`;
     });
 }
@@ -240,14 +274,22 @@ function cariProduk() {
 function bukaNominal(gameId) {
     selectedGame = dataGame.find(g => String(g.id) === String(gameId));
     if (!selectedGame) return;
-    const title = selectedGame.nama || 'Game';
+    const title = prettyName(selectedGame.nama || 'Game');
     const titleNode = document.getElementById('gamePageTitle');
     const publisherNode = document.getElementById('gamePagePublisher');
     const hero = document.getElementById('gameHeroImage');
     const isML = title.toLowerCase().includes('mobile legends');
     titleNode.textContent = title;
-    publisherNode.textContent = isML ? 'Moonton' : (selectedGame.publisher || 'Produk digital');
+    const pubName = publisherOf(selectedGame);
+    publisherNode.textContent = pubName;
+    const kicker = document.querySelector('#nominalPage .game-kicker, .game-hero-copy .game-kicker');
+    if (kicker) kicker.textContent = 'TOP UP GAME \u2022 ' + pubName.toUpperCase();
     document.getElementById('gameDescriptionTitle').textContent = 'Tentang ' + title;
+    const descP = document.querySelector('#gameDescriptionPanel p');
+    if (descP) {
+        if (descP.dataset.def === undefined) descP.dataset.def = descP.textContent;
+        descP.textContent = String(selectedGame.description || '').trim() || descP.dataset.def;
+    }
     hero.src = selectedGame.image_url || (isML ? 'assets/banner-ml.jpg' : 'assets/digivex-logo-mark.png');
     hero.alt = title;
     document.getElementById('gameServerLabel').style.display = isML ? '' : 'none';
@@ -486,12 +528,14 @@ function renderPopularList() {
         if (n.includes('free fire')) return 'https://freefiremobile-a.akamaihd.net/common/web_event/official2.ff.garena.all/img/20228/09d54b4426b623dde923aa83beeccbe5.jpg';
         return '';
     };
-    const active = dataGame.filter(g => String(g.kategori || 'Game').toLowerCase() === 'game' && String(g.nama || '').toLowerCase().includes(keyword))
-        .map(g => ({ id: g.id, nama: g.nama || 'Produk', pub: g.publisher || (String(g.nama||'').toLowerCase().includes('mobile legends') ? 'Moonton' : 'DIGIVEX'), img: g.image_url || art(g.nama), color: g.color }));
-    const soon = (katalogTambahan.Game || []).filter(it => it.nama.toLowerCase().includes(keyword) &&
-        !dataGame.some(g => { const n = String(g.nama||'').toLowerCase(), t = it.nama.toLowerCase(); return n === t || n.includes(t) || t.includes(n); }))
-        .map(it => ({ soon: it.nama, nama: it.nama, pub: 'Segera tersedia', img: it.image || art(it.nama), color: it.color, icon: it.icon }));
-    const items = active.concat(soon);
+    const active = dataGame.filter(g => g.status !== 'soon' && String(g.kategori || 'Game').toLowerCase() === 'game' && String(g.nama || '').toLowerCase().includes(keyword))
+        .map(g => ({ id: g.id, nama: prettyName(g.nama), pub: publisherOf(g), img: g.image_url || art(g.nama), color: g.color }));
+    const dbSoon = dataGame.filter(g => g.status === 'soon' && String(g.kategori || 'Game').toLowerCase() === 'game' && String(g.nama || '').toLowerCase().includes(keyword))
+        .map(g => ({ soon: prettyName(g.nama), nama: prettyName(g.nama), pub: publisherOf(g), isSoon: true, img: g.image_url || art(g.nama), color: g.color, icon: g.icon }));
+    const soonStatic = (katalogTambahan.Game || []).filter(it => it.nama.toLowerCase().includes(keyword) &&
+        !dataGame.some(g => sameGame(g.nama, it.nama) || sameGame(g.id, it.nama)))
+        .map(it => ({ soon: it.nama, nama: it.nama, pub: publisherOf(it), isSoon: true, img: it.image || art(it.nama), color: it.color, icon: it.icon }));
+    const items = active.concat(dbSoon, soonStatic);
     const section = box.closest('.popular-section'); if (section) section.hidden = !items.length;
     box.innerHTML = items.map((it, i) => {
         const p = popularPalette[i % popularPalette.length];
@@ -500,7 +544,7 @@ function renderPopularList() {
             ? `<img src="${escapeHtml(it.img)}" alt="${name}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'pop-fallback',textContent:'${name.charAt(0)}'}))">`
             : `<span class="pop-fallback">${name.charAt(0)}</span>`;
         const attr = it.id !== undefined ? `data-id="${escapeHtml(it.id)}"` : `data-soon="${name}"`;
-        return `<div class="pop-card" ${attr} style="--pop-bg:${p.bg};--pop-fg:${p.fg};--pop-sub:${p.sub}">${thumb}<div class="pop-text"><b>${name}</b><span>${escapeHtml(it.pub)}</span></div></div>`;
+        return `<div class="pop-card${it.isSoon ? ' pop-soon' : ''}" ${attr} style="--pop-bg:${p.bg};--pop-fg:${p.fg};--pop-sub:${p.sub}">${thumb}<div class="pop-text"><b>${name}</b><span>${escapeHtml(it.pub)}</span>${it.isSoon ? '<em class="pop-tag">Segera</em>' : ''}</div></div>`;
     }).join('');
     box.onclick = e => {
         const c = e.target.closest('.pop-card'); if (!c) return;

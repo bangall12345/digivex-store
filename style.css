@@ -1085,3 +1085,10 @@ dialog.modal-overlay::backdrop{background:transparent}
 @starting-style{dialog.modal-overlay[open]{opacity:0}dialog.modal-overlay[open] .modal-content{transform:translateY(40px)}}
 /* Toast = popover: selalu di lapisan teratas, di atas dialog */
 #toastContainer[popover]{right:auto;bottom:auto;margin:0;height:auto;overflow:visible}
+
+/* ===== V13 — gaya Ourastore: nama game + pembuat game (Moonton, dll.) ===== */
+.pop-text b{font-size:14px;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pop-text span{font-size:12px;opacity:.78;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pop-card .pop-tag,.product-info .soon-tag{display:inline-block;width:max-content;margin-top:3px;padding:1px 7px;border-radius:99px;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;background:rgba(255,255,255,.16);color:inherit}
+.pop-card.pop-soon img,.pop-card.pop-soon .pop-fallback{filter:saturate(.7)}
+.product-info small{letter-spacing:.2px}

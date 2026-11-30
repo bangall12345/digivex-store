@@ -83,3 +83,9 @@ Fokus rilis ini adalah visual storefront: header, banner, kategori, katalog, foo
 - Batas unggah gambar 5 MB; format JPEG, PNG, WebP, dan GIF.
 - Jalankan `supabase-v7-product-images.sql` di Supabase SQL Editor sebelum menggunakan fitur upload.
 - Upload hanya dapat dilakukan akun dengan role `admin` pada tabel `user_roles`. Pastikan RLS dan role admin sudah benar.
+
+## V8 — Produk lengkap dari dasbor admin
+- Jalankan `supabase-v8-product-fields.sql` di Supabase SQL Editor (menambah publisher, description, color, status, sort_order).
+- Admin → Produk: isi nama, pembuat game (mis. Moonton), kategori, foto, deskripsi, warna, status (Aktif / Segera / Sembunyi), urutan, dan daftar item per baris (harga jual + modal).
+- Tabel katalog: cari, ubah status langsung, Edit, Salin, Hapus.
+- Toko membaca semua data itu: produk "Sembunyi" tidak tampil, "Segera" tampil sebagai kartu Segera.
