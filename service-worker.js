@@ -1,4 +1,4 @@
-const CACHE_NAME = 'digivex-v28';
+const CACHE_NAME = 'digivex-v30';
 // admin.html sengaja tidak di-cache dan tidak dibundel ke APK.
 const urlsToCache = [
   './', 'index.html', 'login.html', 'components.html',

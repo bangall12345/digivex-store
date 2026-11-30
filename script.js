@@ -273,7 +273,7 @@ function bukaNominal(gameId) {
     const titleNode = document.getElementById('gamePageTitle');
     const publisherNode = document.getElementById('gamePagePublisher');
     const hero = document.getElementById('gameHeroImage');
-    const isML = title.toLowerCase().includes('mobile legends');
+    const isML = isMobileLegends(selectedGame);
     titleNode.textContent = title;
     const pubName = publisherOf(selectedGame);
     publisherNode.textContent = pubName;
@@ -323,18 +323,15 @@ function switchGameTab(tab) {
     document.querySelectorAll('.game-tabs button').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
 }
 
+const isMobileLegends = g => /mobilelegends/.test(String(((g && g.nama) || '') + ((g && g.id) || '')).toLowerCase().replace(/[^a-z0-9]/g, '')) || (g && g.id === 'ml');
+
 function submitGameSelection() {
     if (!selectedGame || !selectedItem) return;
     const target = document.getElementById('gameTargetId').value.trim();
     const server = document.getElementById('gameServerId').value.trim();
     if (!target) { showToast('Masukkan ID tujuan terlebih dahulu.', 'error'); document.getElementById('gameTargetId').focus(); return; }
+    if (isMobileLegends(selectedGame) && !server) { showToast('Masukkan Server / Zone ID terlebih dahulu.', 'error'); document.getElementById('gameServerId').focus(); return; }
     pilihNominal(selectedItem.nama, selectedItem.harga);
-    setTimeout(() => {
-        const uid = document.getElementById('userId');
-        const zone = document.getElementById('zoneId');
-        if (uid) uid.value = target;
-        if (zone && (String(selectedGame.nama || '').toLowerCase().includes('mobile legends') || selectedGame.id === 'ml')) zone.value = server;
-    }, 0);
 }
 
 // Modal memakai <dialog> bawaan browser: Escape, fokus, dan latar tidak bisa diklik sudah otomatis.
@@ -358,21 +355,13 @@ function pilihNominal(namaItem, harga) {
     document.getElementById('modalItem').innerText = namaItem;
     document.getElementById('modalPrice').innerText = hargaFormat;
     
-    const zoneGroup = document.getElementById('zoneIdGroup');
-    const zoneInput = document.getElementById('zoneId');
-    const labelUserId = document.getElementById('labelUserId');
-    const inputUserId = document.getElementById('userId');
-
-    if (String(selectedGame.nama || '').toLowerCase().includes('mobile legends') || selectedGame.id === 'ml') {
-        zoneGroup.style.display = 'block'; 
-        zoneInput.setAttribute('required', 'true');
-        labelUserId.innerText = "Masukkan User ID";
-        inputUserId.placeholder = "Contoh: 12345678";
-    } else {
-        zoneGroup.style.display = 'none'; 
-        zoneInput.removeAttribute('required'); 
-        labelUserId.innerText = "Masukkan Nomor HP / ID";
-    }
+    const tgt = (document.getElementById('gameTargetId')?.value || '').trim();
+    const srv = isMobileLegends(selectedGame) ? (document.getElementById('gameServerId')?.value || '').trim() : '';
+    document.getElementById('userId').value = tgt;
+    document.getElementById('zoneId').value = srv;
+    const mt = document.getElementById('modalTarget');
+    if (mt) mt.innerText = tgt ? (tgt + (srv ? ' (' + srv + ')' : '')) : '-';
+    document.getElementById('modalProduct').innerText = prettyName(selectedGame.nama);
 
     const note = document.getElementById('paymentNote');
     if (note) note.innerText = window.DIGIVEX_PAYMENT_ENABLED ? 'Anda akan diarahkan ke halaman pembayaran.' : 'Mode uji coba: pembayaran dikonfirmasi manual oleh admin.';
@@ -395,7 +384,9 @@ async function prosesPesanan(event) {
     let wa = String(document.getElementById('orderWa')?.value || '').replace(/[^0-9+]/g, '');
     if (wa.startsWith('0')) wa = '62' + wa.slice(1);
     if (!/^\+?[0-9]{9,15}$/.test(wa)) { showToast('Nomor WhatsApp tidak valid.', 'error'); return; }
-    const isML = String(selectedGame.nama || '').toLowerCase().includes('mobile legends') || selectedGame.id === 'ml';
+    const isML = isMobileLegends(selectedGame);
+    if (!userIdInput) { tutupCheckout(); showToast('Masukkan ID akun di halaman game terlebih dahulu.', 'error'); return; }
+    if (isML && !zoneId) { tutupCheckout(); showToast('Masukkan Server / Zone ID terlebih dahulu.', 'error'); return; }
     const targetId = userIdInput + (isML && zoneId ? " (" + zoneId + ")" : "");
     btn.innerHTML = 'Memproses...'; btn.disabled = true;
 
@@ -417,7 +408,7 @@ async function prosesPesanan(event) {
     if (window.DIGIVEX_PAYMENT_ENABLED) {
         const { data: pay, error: payErr } = await sb.functions.invoke('create-payment', { body: { order_id: order.id, access_token: order.token } });
         if (!payErr && pay?.redirect_url) { window.location.href = pay.redirect_url; return; }
-        showToast("Pesanan dibuat, tetapi pembayaran gagal dibuka. Buka invoice untuk mencoba lagi.", "error");
+        showToast("Pesanan dibuat, tetapi pembayaran gagal dibuka: " + await fnErrorMessage(payErr || { message: 'tidak ada tautan pembayaran' }), "error");
     } else {
         showToast("Pembelian berhasil, silakan lakukan pembayaran.", "success");
     }
@@ -761,6 +752,11 @@ const STATUS_INFO = {
 };
 let invoiceTimer = null, invoiceCurrent = null;
 
+async function fnErrorMessage(error) {
+    try { const r = error && error.context; if (r && typeof r.json === 'function') { const j = await r.json(); if (j && j.error) return j.error; } } catch (_) {}
+    return (error && error.message) || 'tidak diketahui';
+}
+
 async function fetchGuestOrder(id, token) {
     const { data, error } = await sb.rpc('get_guest_order', { p_order_id: String(id), p_token: token });
     return error ? null : data;
@@ -784,7 +780,7 @@ async function renderGuestOrders(container, filter, isHistory) {
         return `<div class="history-card guest-order" data-id="${escapeHtml(o.id)}" data-token="${escapeHtml(token)}" style="border-left-color:${st.c};cursor:pointer">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><h4>${escapeHtml(o.product_name)} - ${escapeHtml(o.item_name)}</h4><span class="inv-chip" style="background:${st.c}22;color:${st.c}">${escapeHtml(st.t)}</span></div>
             <p>Invoice: ${escapeHtml(invNo(o.id))}</p><p>ID Tujuan: ${escapeHtml(o.target_id)}</p><p>Total: <strong>${formatRp(o.price)}</strong></p></div>`;
-    }).join('') + (isHistory ? '<p class="order-login-note"><a href="login.html">Masuk / Daftar</a> (opsional) agar riwayat tersimpan di semua perangkat dan dapat info promo.</p>' : '');
+    }).join('');
     container.querySelectorAll('.guest-order').forEach(el => el.onclick = () => bukaInvoice(el.dataset.id, el.dataset.token));
 }
 
@@ -831,7 +827,7 @@ async function bukaInvoice(id, token, known) {
             pb.disabled = true;
             const { data: pay, error } = await sb.functions.invoke('create-payment', { body: { order_id: o.id, access_token: token } });
             pb.disabled = false;
-            if (!error && pay?.redirect_url) window.location.href = pay.redirect_url; else showToast('Pembayaran gagal dibuka. Coba lagi.', 'error');
+            if (!error && pay?.redirect_url) window.location.href = pay.redirect_url; else showToast('Pembayaran gagal dibuka: ' + await fnErrorMessage(error || { message: 'tidak ada tautan pembayaran' }), 'error');
         };
     };
     async function refresh() {
