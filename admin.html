@@ -425,7 +425,7 @@ const fillMlCatalogBtn=document.getElementById('fillMlCatalogBtn');
 if(fillMlCatalogBtn){
   fillMlCatalogBtn.addEventListener('click',async()=>{
     const mlItems="[\n  {\n    \"nama\": \"5 Diamond\",\n    \"harga\": 1707\n  },\n  {\n    \"nama\": \"12 Diamond\",\n    \"harga\": 3988\n  },\n  {\n    \"nama\": \"85 (77+8) Diamonds (PROMO)\",\n    \"harga\": 26138\n  },\n  {\n    \"nama\": \"100 (50+50) Diamonds - First Top Up\",\n    \"harga\": 16116\n  },\n  {\n    \"nama\": \"170 (154+16) Diamonds (PROMO)\",\n    \"harga\": 52404\n  },\n  {\n    \"nama\": \"240 (217+23) Diamonds (PROMO)\",\n    \"harga\": 74048\n  },\n  {\n    \"nama\": \"296 (256+40) Diamonds (PROMO)\",\n    \"harga\": 91181\n  },\n  {\n    \"nama\": \"300 (150+150) Diamonds - First Top Up\",\n    \"harga\": 48203\n  },\n  {\n    \"nama\": \"408 (367+41) Diamonds (PROMO)\",\n    \"harga\": 125311\n  },\n  {\n    \"nama\": \"500 (250+250) Diamonds - First Top Up\",\n    \"harga\": 80076\n  },\n  {\n    \"nama\": \"568 (503+65) Diamonds (PROMO)\",\n    \"harga\": 170879\n  },\n  {\n    \"nama\": \"875 (774+101) Diamonds (PROMO)\",\n    \"harga\": 262013\n  },\n  {\n    \"nama\": \"1000 (500+500) Diamonds - First Top Up\",\n    \"harga\": 162576\n  },\n  {\n    \"nama\": \"2010 (1708+302) Diamonds (PROMO)\",\n    \"harga\": 569589\n  }\n]";
-    const existing=(window.productRows||[]).find(p=>String(p.nama||'').toLowerCase().includes('mobile legends'));
+    const existing=(window.productRows||[]).find(p=>/mobilelegends/.test(String((p.nama||'')+(p.id||'')).toLowerCase().replace(/[^a-z0-9]/g,'')));
     if(existing){
       await startEditProduct(existing.id);
       document.getElementById('prodItems').value=mlItems;{const pb=document.getElementById('prodPublisher');if(pb&&!pb.value)pb.value='Moonton';}
@@ -502,6 +502,7 @@ productForm.onsubmit=async e=>{
   const colorVal=document.getElementById('prodColor').value;
   const row={id:productIdInput.value.trim(),nama:document.getElementById('prodName').value.trim(),icon,kategori:document.getElementById('prodCategory').value.trim(),items,image_url:imageUrl||null,publisher:document.getElementById('prodPublisher').value.trim()||null,description:document.getElementById('prodDesc').value.trim()||null,color:/^#[0-9a-f]{6}$/i.test(colorVal)?colorVal:null,status:document.getElementById('prodStatus').value,sort_order:parseInt(document.getElementById('prodSort').value,10)||0};
   if(!row.id||!row.nama||!row.kategori){saveProductBtn.disabled=false;toast('Lengkapi ID, nama, dan kategori produk.','error');return;}
+  if(!editingProductId&&(window.productRows||[]).some(x=>String(x.id)===row.id)){saveProductBtn.disabled=false;toast('ID "'+row.id+'" sudah dipakai. Tekan Edit pada produk itu di Katalog, atau pakai ID lain.','error');return;}
   const result=editingProductId
     ? await sb.from('products').update({nama:row.nama,icon:row.icon,kategori:row.kategori,items:row.items,image_url:row.image_url,publisher:row.publisher,description:row.description,color:row.color,status:row.status,sort_order:row.sort_order}).eq('id',editingProductId)
     : await sb.from('products').insert(row);
