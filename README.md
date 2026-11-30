@@ -89,3 +89,10 @@ Fokus rilis ini adalah visual storefront: header, banner, kategori, katalog, foo
 - Admin → Produk: isi nama, pembuat game (mis. Moonton), kategori, foto, deskripsi, warna, status (Aktif / Segera / Sembunyi), urutan, dan daftar item per baris (harga jual + modal).
 - Tabel katalog: cari, ubah status langsung, Edit, Salin, Hapus.
 - Toko membaca semua data itu: produk "Sembunyi" tidak tampil, "Segera" tampil sebagai kartu Segera.
+
+## V9 — Beli tanpa login (checkout tamu)
+- Jalankan `supabase-v9-guest-checkout.sql` di Supabase SQL Editor (setelah v6 dan v8).
+- Pembeli cukup isi ID game, WhatsApp (wajib) dan email (opsional), lalu langsung mendapat halaman Invoice.
+- Pesanan tamu tersimpan di perangkat pembeli dan bisa dibuka lagi lewat Lacak Pesanan / Riwayat atau tautan invoice.
+- Login tetap ada, hanya opsional (riwayat lintas perangkat dan info promo).
+- Jika pembayaran Midtrans aktif, deploy ulang Edge Function `create-payment` (sudah mendukung tamu).

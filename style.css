@@ -1092,3 +1092,22 @@ dialog.modal-overlay::backdrop{background:transparent}
 .pop-card .pop-tag,.product-info .soon-tag{display:inline-block;width:max-content;margin-top:3px;padding:1px 7px;border-radius:99px;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;background:rgba(255,255,255,.16);color:inherit}
 .pop-card.pop-soon img,.pop-card.pop-soon .pop-fallback{filter:saturate(.7)}
 .product-info small{letter-spacing:.2px}
+
+/* ===== V16 — checkout tamu + invoice ===== */
+.order-hint{display:block;margin-top:5px;font-size:11px;color:var(--text-muted,#9aa)}
+.order-login-note{margin:12px 0 0;font-size:12px;line-height:1.5;color:var(--text-muted,#9aa);text-align:center}
+.order-login-note a{color:#d9b97a;font-weight:700}
+.inv-banner{display:flex;flex-direction:column;gap:3px;padding:14px;border:1px solid;border-radius:16px;margin-bottom:12px}
+.inv-banner b{font-size:16px}.inv-banner span{font-size:12px;opacity:.85}
+.inv-chip{display:inline-block;padding:3px 9px;border-radius:99px;font-size:10px;font-weight:800;white-space:nowrap}
+.inv-steps{display:flex;margin:6px 0 14px}.inv-step{flex:1;text-align:center;font-size:10px;color:var(--text-muted,#9aa);position:relative}
+.inv-step i{display:block;width:14px;height:14px;margin:0 auto 5px;border-radius:50%;background:rgba(255,255,255,.18);position:relative;z-index:1}
+.inv-step::before{content:"";position:absolute;top:6px;left:-50%;width:100%;height:2px;background:rgba(255,255,255,.14)}.inv-step:first-child::before{display:none}
+.inv-step.on i{background:#22c55e}.inv-step.on::before{background:#22c55e}.inv-step.on{color:inherit}.inv-step.bad i{background:#ef4444}
+.inv-box{border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:6px 14px;margin-bottom:12px;background:rgba(255,255,255,.04)}
+.inv-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13px}
+.inv-row span{color:var(--text-muted,#9aa)}.inv-row b{text-align:right;word-break:break-word}
+.inv-total{display:flex;justify-content:space-between;align-items:center;padding:12px 0 8px;font-size:14px}.inv-total b{font-size:18px;color:#d9b97a}
+.inv-wa{display:block;text-align:center;text-decoration:none;margin-top:8px}
+.inv-actions{display:flex;gap:8px;margin:10px 0}.inv-ghost{flex:1;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:transparent;color:inherit;font-weight:700;font-size:12px;cursor:pointer}
+#invoiceModal .modal-content{max-height:88vh;overflow:auto}

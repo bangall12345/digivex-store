@@ -3,7 +3,7 @@ const sb = window.createDigivexClient();
 // Escape semua data dari database/pengguna sebelum masuk innerHTML (H-1).
 const escapeHtml = v => String(v ?? '').replace(/[&<>"']/g,
     c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const rupiah = n => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(Number(n) || 0);
+const formatRp = n => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(Number(n) || 0);
 const safeIcon = (i, d) => /^fa-[a-z0-9-]+$/.test(i || '') ? i : d;
 const safeColor = (c, d) => /^#[0-9a-fA-F]{3,8}$/.test(c || '') ? c : d;
 
@@ -110,11 +110,7 @@ async function loadProductsFromDB() {
 }
 
 async function loadRiwayatFromDB() {
-    if (!currentUserId) {
-        const history = document.getElementById('historyList');
-        if (history) history.innerHTML = '<div style="text-align:center;padding:30px;color:var(--text-muted);">Masuk untuk melihat riwayat transaksi Anda.</div>';
-        return;
-    }
+    if (!currentUserId) { await renderGuestOrders(document.getElementById('historyList'), '', true); return; }
     // Gunakan user_id agar riwayat akurat
     const { data, error } = await sb.from('orders').select('id,created_at,user_name,product_name,item_name,price,target_id,payment_method,status').eq('user_id', currentUserId).order('created_at', { ascending: false });
     if (error) return console.error(error);
@@ -123,17 +119,15 @@ async function loadRiwayatFromDB() {
 
 async function prosesLogout() {
     await sb.auth.signOut();
+    const keepGuest = localStorage.getItem(GUEST_KEY), keepContact = localStorage.getItem('digivex_contact');
     localStorage.clear();
+    if (keepGuest) localStorage.setItem(GUEST_KEY, keepGuest);
+    if (keepContact) localStorage.setItem('digivex_contact', keepContact);
     showToast("Berhasil keluar", "info");
     setTimeout(() => window.location.replace("index.html"), 700);
 }
 
 function gantiHalaman(namaHalaman, element) {
-    if ((namaHalaman === 'history' || namaHalaman === 'tracking') && !currentUserId) {
-        sessionStorage.setItem('digivex_after_login', namaHalaman);
-        window.location.href = 'login.html';
-        return;
-    }
     document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
     const target = document.getElementById('page-' + namaHalaman);
     if (!target) { console.warn('Halaman tidak ditemukan:', namaHalaman); return; }
@@ -143,6 +137,7 @@ function gantiHalaman(namaHalaman, element) {
     document.body.classList.toggle('settings-view', namaHalaman === 'settings');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if(namaHalaman === 'history') loadRiwayatFromDB();
+    if(namaHalaman === 'tracking' && !currentUserId) lacakPesanan();
 }
 
 function filterKategori(kategori, element) {
@@ -306,13 +301,13 @@ function bukaNominal(gameId) {
         const card = document.createElement('button');
         card.type = 'button'; card.className = 'game-nominal-card'; card.dataset.index = String(i);
         const name = document.createElement('strong'); name.textContent = item.nama || 'Produk';
-        const price = document.createElement('span'); price.textContent = rupiah(item.harga);
+        const price = document.createElement('span'); price.textContent = formatRp(item.harga);
         card.append(name, price);
         card.addEventListener('click', () => {
             grid.querySelectorAll('.game-nominal-card').forEach(el => el.classList.remove('selected'));
             card.classList.add('selected');
             selectedItem = { nama: String(item.nama), harga: Number(item.harga) };
-            document.getElementById('gameSelectionSummary').textContent = selectedItem.nama + ' • ' + rupiah(selectedItem.harga);
+            document.getElementById('gameSelectionSummary').textContent = selectedItem.nama + ' • ' + formatRp(selectedItem.harga);
             document.getElementById('gameOrderButton').disabled = false;
         });
         grid.appendChild(card);
@@ -333,10 +328,6 @@ function submitGameSelection() {
     const target = document.getElementById('gameTargetId').value.trim();
     const server = document.getElementById('gameServerId').value.trim();
     if (!target) { showToast('Masukkan ID tujuan terlebih dahulu.', 'error'); document.getElementById('gameTargetId').focus(); return; }
-    if (!currentUserId) {
-        sessionStorage.setItem('digivex_pending_purchase', JSON.stringify({ gameId: selectedGame.id, itemName: selectedItem.nama }));
-        window.location.href = 'login.html'; return;
-    }
     pilihNominal(selectedItem.nama, selectedItem.harga);
     setTimeout(() => {
         const uid = document.getElementById('userId');
@@ -356,11 +347,12 @@ function tutupNominal() { tutupModal('nominalModal'); }
 
 function pilihNominal(namaItem, harga) {
     selectedItem = { nama: namaItem, harga: harga };
-    if (!currentUserId) {
-        sessionStorage.setItem('digivex_pending_purchase', JSON.stringify({ gameId: selectedGame.id, itemName: namaItem }));
-        window.location.href = 'login.html';
-        return;
-    }
+    try {
+        const c = JSON.parse(localStorage.getItem('digivex_contact') || 'null');
+        const wa = document.getElementById('orderWa'), em = document.getElementById('orderEmail');
+        if (c && wa && !wa.value) wa.value = c.wa || '';
+        if (c && em && !em.value) em.value = c.email || '';
+    } catch (_) {}
     const hargaFormat = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(harga);
     document.getElementById('modalProduct').innerText = selectedGame.nama;
     document.getElementById('modalItem').innerText = namaItem;
@@ -395,37 +387,41 @@ function tutupCheckout() {
 
 async function prosesPesanan(event) {
     event.preventDefault();
-    if (!currentUserId) { window.location.href = 'login.html'; return; }
     const btn = event.target.querySelector('button[type="submit"]');
-    btn.innerHTML = 'Memproses...'; btn.disabled = true;
-
     const userIdInput = document.getElementById('userId').value;
     const zoneId = document.getElementById('zoneId').value;
     const payment = document.getElementById('paymentMethod').value;
-    let targetId = userIdInput + ((String(selectedGame.nama || '').toLowerCase().includes('mobile legends') || selectedGame.id === 'ml') && zoneId ? " (" + zoneId + ")" : "");
+    const email = (document.getElementById('orderEmail')?.value || '').trim();
+    let wa = String(document.getElementById('orderWa')?.value || '').replace(/[^0-9+]/g, '');
+    if (wa.startsWith('0')) wa = '62' + wa.slice(1);
+    if (!/^\+?[0-9]{9,15}$/.test(wa)) { showToast('Nomor WhatsApp tidak valid.', 'error'); return; }
+    const isML = String(selectedGame.nama || '').toLowerCase().includes('mobile legends') || selectedGame.id === 'ml';
+    const targetId = userIdInput + (isML && zoneId ? " (" + zoneId + ")" : "");
+    btn.innerHTML = 'Memproses...'; btn.disabled = true;
 
-    // Harga, nama pembeli, dan status ditentukan server (fungsi create_order).
-    const { data: order, error } = await sb.rpc('create_order', {
+    // Harga & status ditentukan server (create_guest_order); boleh tanpa login.
+    const { data: order, error } = await sb.rpc('create_guest_order', {
         p_product_id: selectedGame.id,
         p_item_name: selectedItem.nama,
         p_target_id: targetId,
-        p_payment_method: payment
+        p_payment_method: payment,
+        p_whatsapp: wa,
+        p_email: email || null
     });
-
     btn.innerHTML = 'Buat Pesanan'; btn.disabled = false;
+    if (error || !order) { showToast("Gagal: " + (error?.message || 'pesanan tidak dibuat'), "error"); return; }
 
-    if (error) {
-        showToast("Gagal: " + error.message, "error");
+    saveGuestOrder(order.id, order.token);
+    try { localStorage.setItem('digivex_contact', JSON.stringify({ wa, email })); } catch (_) {}
+    tutupCheckout();
+    if (window.DIGIVEX_PAYMENT_ENABLED) {
+        const { data: pay, error: payErr } = await sb.functions.invoke('create-payment', { body: { order_id: order.id, access_token: order.token } });
+        if (!payErr && pay?.redirect_url) { window.location.href = pay.redirect_url; return; }
+        showToast("Pesanan dibuat, tetapi pembayaran gagal dibuka. Buka invoice untuk mencoba lagi.", "error");
     } else {
-        if (window.DIGIVEX_PAYMENT_ENABLED && order?.id) {
-            const { data: pay, error: payErr } = await sb.functions.invoke('create-payment', { body: { order_id: order.id } });
-            if (!payErr && pay?.redirect_url) { window.location.href = pay.redirect_url; return; }
-            showToast("Pesanan dibuat, tetapi pembayaran gagal dibuka. Coba lagi dari Riwayat.", "error");
-        }
-        tutupCheckout();
-        showToast("Pesanan Dibuat!", "success");
-        setTimeout(() => { gantiHalaman('history', document.querySelectorAll('.bottom-nav a')[2]); }, 1500);
+        showToast("Pembelian berhasil, silakan lakukan pembayaran.", "success");
     }
+    bukaInvoice(order.id, order.token, order);
 }
 
 function renderRiwayatUser(orders) {
@@ -452,9 +448,9 @@ function renderRiwayatUser(orders) {
 }
 
 async function lacakPesanan() {
-    if (!currentUserId) { window.location.href = 'login.html'; return; }
     const input = document.getElementById('trackingInput').value.trim();
     const resContainer = document.getElementById('trackingResult');
+    if (!currentUserId) { await renderGuestOrders(resContainer, input, false); return; }
     if (!input) return showToast("Masukkan ID atau Nama", "error");
     
     // Buang karakter khusus filter PostgREST (koma, kurung, %, *) dan batasi ke pesanan milik sendiri.
@@ -747,4 +743,119 @@ function renderPopularList() {
         if (typeof currentUserId !== 'undefined' && currentUserId) { clearInterval(waiter); uid = currentUserId; start(); }
         else if (++tries > 40) clearInterval(waiter);
     }, 1000);
+})();
+
+
+// ===== PESANAN TAMU + INVOICE (pembeli tanpa login) =====
+const GUEST_KEY = 'digivex_guest_orders';
+function getGuestOrders() { try { const a = JSON.parse(localStorage.getItem(GUEST_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } }
+function saveGuestOrder(id, token) {
+    try { const a = getGuestOrders().filter(x => x.id !== id); a.unshift({ id, token, t: Date.now() }); localStorage.setItem(GUEST_KEY, JSON.stringify(a.slice(0, 30))); } catch (_) {}
+}
+const invNo = id => 'DGX' + String(id).replace(/-/g, '').slice(0, 10).toUpperCase();
+const STATUS_INFO = {
+    Pending:  { t: 'Menunggu Pembayaran', d: 'Silakan lakukan pembayaran sesuai metode yang dipilih.', c: '#f5b52e', step: 1 },
+    Diproses: { t: 'Sedang Diproses',     d: 'Pembayaran diterima, pesananmu sedang diproses.',        c: '#38bdf8', step: 2 },
+    Sukses:   { t: 'Pesanan Berhasil',    d: 'Top up sudah masuk ke akunmu. Terima kasih!',            c: '#22c55e', step: 3 },
+    Gagal:    { t: 'Pesanan Gagal',       d: 'Pesanan tidak berhasil. Hubungi admin untuk bantuan.',   c: '#ef4444', step: 0 }
+};
+let invoiceTimer = null, invoiceCurrent = null;
+
+async function fetchGuestOrder(id, token) {
+    const { data, error } = await sb.rpc('get_guest_order', { p_order_id: String(id), p_token: token });
+    return error ? null : data;
+}
+
+async function renderGuestOrders(container, filter, isHistory) {
+    if (!container) return;
+    const mine = getGuestOrders();
+    if (!mine.length) {
+        container.innerHTML = '<div style="text-align:center;padding:30px;color:var(--text-muted);">Belum ada pesanan di perangkat ini.<br><small>Pesanan yang kamu buat tanpa login tersimpan di sini.</small></div>';
+        return;
+    }
+    container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);">Memuat pesanan...</div>';
+    const rows = (await Promise.all(mine.map(async g => { const o = await fetchGuestOrder(g.id, g.token); return o ? { o, token: g.token } : null; }))).filter(Boolean);
+    const q = String(filter || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const list = rows.filter(r => !q || String(r.o.target_id).toLowerCase().replace(/[^a-z0-9]/g, '').includes(q) || invNo(r.o.id).toLowerCase().includes(q))
+        .sort((a, b) => new Date(b.o.created_at) - new Date(a.o.created_at));
+    if (!list.length) { container.innerHTML = '<p style="text-align:center;color:var(--danger);font-size:13px;">Pesanan tidak ditemukan di perangkat ini.</p>'; return; }
+    container.innerHTML = list.map(({ o, token }) => {
+        const st = STATUS_INFO[o.status] || STATUS_INFO.Pending;
+        return `<div class="history-card guest-order" data-id="${escapeHtml(o.id)}" data-token="${escapeHtml(token)}" style="border-left-color:${st.c};cursor:pointer">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><h4>${escapeHtml(o.product_name)} - ${escapeHtml(o.item_name)}</h4><span class="inv-chip" style="background:${st.c}22;color:${st.c}">${escapeHtml(st.t)}</span></div>
+            <p>Invoice: ${escapeHtml(invNo(o.id))}</p><p>ID Tujuan: ${escapeHtml(o.target_id)}</p><p>Total: <strong>${formatRp(o.price)}</strong></p></div>`;
+    }).join('') + (isHistory ? '<p class="order-login-note"><a href="login.html">Masuk / Daftar</a> (opsional) agar riwayat tersimpan di semua perangkat dan dapat info promo.</p>' : '');
+    container.querySelectorAll('.guest-order').forEach(el => el.onclick = () => bukaInvoice(el.dataset.id, el.dataset.token));
+}
+
+function invoiceHtml(o, token) {
+    const st = STATUS_INFO[o.status] || STATUS_INFO.Pending;
+    const steps = ['Dibuat', 'Dibayar', 'Diproses', 'Selesai'];
+    const reached = o.status === 'Pending' ? 0 : o.status === 'Diproses' ? 2 : o.status === 'Sukses' ? 3 : -1;
+    const bar = steps.map((s, i) => `<div class="inv-step${i <= reached ? ' on' : ''}${o.status === 'Gagal' && i === 0 ? ' bad' : ''}"><i></i><span>${s}</span></div>`).join('');
+    const link = `${location.origin}${location.pathname}?inv=${encodeURIComponent(o.id)}&t=${encodeURIComponent(token)}`;
+    const waText = encodeURIComponent(`Halo Admin DIGIVEX STORE!\n\nSaya ingin konfirmasi pesanan:\n*Invoice:* ${invNo(o.id)}\n*Produk:* ${o.product_name} - ${o.item_name}\n*ID Tujuan:* ${o.target_id}\n*Total:* ${formatRp(o.price)}\n*Metode:* ${o.payment_method}\n*Status:* ${st.t}`);
+    const payBtn = o.status === 'Pending' && window.DIGIVEX_PAYMENT_ENABLED
+        ? '<button type="button" class="btn-submit" id="invPayBtn">Bayar Sekarang</button>' : '';
+    const waLabel = o.status === 'Pending' && !window.DIGIVEX_PAYMENT_ENABLED ? 'Konfirmasi Pembayaran via WhatsApp' : 'Hubungi Admin via WhatsApp';
+    return `<div class="inv-banner" style="background:${st.c}1f;border-color:${st.c}66"><b style="color:${st.c}">${escapeHtml(st.t)}</b><span>${escapeHtml(st.d)}</span></div>
+        <div class="inv-steps">${bar}</div>
+        <div class="inv-box">
+            <div class="inv-row"><span>Produk</span><b>${escapeHtml(o.product_name)}</b></div>
+            <div class="inv-row"><span>Item</span><b>${escapeHtml(o.item_name)}</b></div>
+            <div class="inv-row"><span>ID Tujuan</span><b>${escapeHtml(o.target_id)}</b></div>
+            <div class="inv-row"><span>Metode</span><b>${escapeHtml(o.payment_method || '-')}</b></div>
+            <div class="inv-row"><span>Invoice</span><b>${escapeHtml(invNo(o.id))}</b></div>
+            <div class="inv-row"><span>Waktu</span><b>${escapeHtml(new Date(o.created_at).toLocaleString('id-ID'))}</b></div>
+            <div class="inv-total"><span>Total Pembayaran</span><b>${formatRp(o.price)}</b></div>
+        </div>
+        ${payBtn}
+        <a class="btn-submit inv-wa" target="_blank" rel="noopener" href="https://wa.me/${ADMIN_WA_NUMBER}?text=${waText}"><i class="fa-brands fa-whatsapp"></i> ${waLabel}</a>
+        <div class="inv-actions"><button type="button" class="inv-ghost" id="invRefresh"><i class="fa-solid fa-rotate"></i> Cek Status</button><button type="button" class="inv-ghost" id="invCopy"><i class="fa-solid fa-link"></i> Salin Tautan</button></div>
+        <p class="order-hint" style="text-align:center">Simpan tautan invoice untuk melihat status pesanan kapan saja, tanpa login.</p>`;
+}
+
+async function bukaInvoice(id, token, known) {
+    const box = document.getElementById('invoiceContent');
+    if (!box) return;
+    invoiceCurrent = { id, token };
+    box.innerHTML = '<div style="text-align:center;padding:30px;color:var(--text-muted);">Memuat invoice...</div>';
+    bukaModal('invoiceModal');
+    const paint = o => {
+        box.innerHTML = invoiceHtml(o, token);
+        const link = `${location.origin}${location.pathname}?inv=${encodeURIComponent(o.id)}&t=${encodeURIComponent(token)}`;
+        box.querySelector('#invRefresh').onclick = refresh;
+        box.querySelector('#invCopy').onclick = async () => { try { await navigator.clipboard.writeText(link); showToast('Tautan invoice disalin.', 'success'); } catch (_) { prompt('Salin tautan invoice:', link); } };
+        const pb = box.querySelector('#invPayBtn');
+        if (pb) pb.onclick = async () => {
+            pb.disabled = true;
+            const { data: pay, error } = await sb.functions.invoke('create-payment', { body: { order_id: o.id, access_token: token } });
+            pb.disabled = false;
+            if (!error && pay?.redirect_url) window.location.href = pay.redirect_url; else showToast('Pembayaran gagal dibuka. Coba lagi.', 'error');
+        };
+    };
+    async function refresh() {
+        const o = await fetchGuestOrder(id, token);
+        if (!o) { box.innerHTML = '<p style="text-align:center;color:var(--danger)">Invoice tidak ditemukan atau tautan tidak valid.</p>'; return; }
+        paint(o);
+    }
+    if (known) paint({ ...known, invoice_url: null }); else await refresh();
+    clearInterval(invoiceTimer);
+    invoiceTimer = setInterval(async () => {
+        const dlg = document.getElementById('invoiceModal');
+        if (!dlg || !dlg.open) { clearInterval(invoiceTimer); return; }
+        const o = await fetchGuestOrder(id, token);
+        if (o) paint(o);
+    }, 12000);
+}
+function tutupInvoice() { clearInterval(invoiceTimer); tutupModal('invoiceModal'); }
+
+// Buka invoice dari tautan ?inv=...&t=...
+(function () {
+    const q = new URLSearchParams(location.search), id = q.get('inv'), t = q.get('t');
+    if (!id || !t || t.length < 32) return;
+    saveGuestOrder(id, t);
+    const go = () => bukaInvoice(id, t);
+    if (window.digivexComponentsReady) window.digivexComponentsReady.then(go).catch(go); else window.addEventListener('load', go);
+    history.replaceState(null, '', location.pathname);
 })();
