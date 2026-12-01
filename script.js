@@ -511,7 +511,7 @@ function renderPopularList() {
     const art = name => {
         const n = String(name || '').toLowerCase();
         if (n.includes('mobile legends')) return 'assets/banner-ml.jpg';
-        if (n.includes('pubg')) return 'assets/pubg-mobile.jpg';
+        if (n.includes('pubg')) return 'assets/banner-pubg.jpg';
         if (n.includes('free fire')) return 'https://freefiremobile-a.akamaihd.net/common/web_event/official2.ff.garena.all/img/20228/09d54b4426b623dde923aa83beeccbe5.jpg';
         return '';
     };

@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="id">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://bopjwildqosplraxzpqz.supabase.co wss://bopjwildqosplraxzpqz.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="same-origin">
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
   <meta name="theme-color" content="#101223"><title>Masuk / Daftar — DIGIVEX STORE</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -32,7 +34,7 @@
   <p class="auth-note" id="authNote">Login aman menggunakan Supabase Auth.</p>
   <a class="auth-back" href="index.html">Kembali ke toko</a>
 </section></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script><script src="supabase-config.js"></script>
 <script>
 const sb=createDigivexClient(); let mode='login';
 const $=id=>document.getElementById(id);

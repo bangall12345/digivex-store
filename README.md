@@ -1,98 +1,37 @@
-# DIGIVEX STORE 2.0
+# DIGIVEX STORE
 
-Aplikasi toko top-up berbasis HTML/CSS/JavaScript dengan Supabase.
+Toko top-up (HTML/CSS/JS + Supabase + Midtrans). Pembeli bisa checkout **tanpa login**; login hanya opsional.
 
-## Perubahan pada paket ini
-- Beranda diperbarui dengan tema ungu-neon dan banner Mobile Legends lokal agar tidak bergantung pada tautan gambar ImgBB yang rusak.
-- Katalog Pulsa menampilkan operator Indonesia: Telkomsel, by.U, IM3, Tri, XL, AXIS, dan Smartfren. Kartu yang belum memiliki nominal di database ditandai “Segera tersedia”; admin perlu menambahkan nominal dan harga melalui dashboard sebelum transaksi dapat dibuat.
-- Katalog Game menyediakan kartu tambahan Steam Wallet, Roblox Gift Cards, Magic Chess: Go Go, dan eFootball bila belum ada di database. Produk tambahan juga memerlukan nominal/harga dari admin sebelum dapat dipesan.
-- Konfigurasi Supabase dipusatkan di `supabase-config.js`.
-- Login/pendaftaran pelanggan menggunakan Supabase Auth (email + password), termasuk konfirmasi password dan penyimpanan profil.
-- Admin dashboard memakai Supabase Auth dan memeriksa role `admin` dari `public.user_roles`.
-- Dashboard menampilkan pesanan, pendapatan dari pesanan berstatus `Sukses`, status pesanan, dan katalog.
-- Produk tetap memakai struktur tabel yang diperiksa: `id`, `nama`, `icon`, `kategori`, `items` (jsonb).
+## Struktur
+- Root: `index.html`, `login.html`, `admin.html`, `components.html`, `style.css`, `script.js`, `supabase-config.js`, `service-worker.js`, `manifest.json`, `assets/`
+- `supabase/sql/` — migrasi database, jalankan berurutan (01 → 08). `09` hanya saat go-live.
+- `supabase/functions/` — Edge Function `create-payment` dan `midtrans-webhook`.
 
-## Langkah pemasangan
-1. Backup database Supabase.
-2. Cocokkan URL dan publishable/anon key di `supabase-config.js` dengan Project URL di Supabase Settings > API. Paket memakai URL yang muncul pada `login.html` dan `admin.html` asli; `script.js` asli memiliki URL berbeda.
-3. Pastikan tabel `profiles` memiliki kolom `id` (uuid, primary key/foreign key ke auth.users), `full_name` (text), dan `email` (text), dengan RLS/policy agar pengguna terautentikasi dapat membaca dan mengubah profil miliknya sendiri.
-4. Jalankan `supabase-migration.sql` di Supabase SQL Editor.
-5. Buat akun pelanggan melalui halaman Daftar.
-6. Buat akun admin melalui Supabase Authentication > Users.
-7. Salin UUID akun admin dari Authentication > Users, lalu jalankan perintah INSERT contoh di bagian akhir file SQL dengan UUID yang benar. Jangan berikan role admin kepada akun pelanggan biasa.
-8. Periksa pengaturan email confirmation di Supabase.
-9. Deploy seluruh folder ke hosting statis, atau push ke branch `main` GitHub untuk menjalankan workflow build APK.
+> Bila hosting menyajikan seluruh repo dari root (mis. GitHub Pages), folder `supabase/` ikut bisa diunduh. Itu bukan rahasia (keamanan ada di RLS), tapi lebih rapi bila yang dideploy hanya file web di root.
 
-## Keamanan dan batasan
-- `supabase-config.js` hanya boleh berisi publishable/anon key. Jangan pernah memasukkan `service_role` key ke APK/browser.
-- RLS harus aktif. Dashboard tidak dapat membaca/mengubah data jika policy belum dipasang atau role admin belum diberikan.
-- Pelacakan pada versi ini mengharuskan pengguna login dan hanya menampilkan pesanan miliknya; ini mencegah kebocoran data pelanggan.
-- Dashboard versi ini mengelola status pesanan serta tambah/hapus produk. Edit detail produk yang sudah ada dan manajemen akun pelanggan belum ditambahkan.
-- APK belum dibangun di lingkungan ini. Workflow GitHub Actions akan menghasilkan APK debug setelah source di-push ke GitHub.
+## Pasang dari nol
+1. Backup database. Cocokkan URL & publishable key di `supabase-config.js` (Settings > API).
+2. SQL Editor: jalankan `supabase/sql/01` … `08` berurutan.
+3. Buat akun admin di Authentication > Users, lalu `insert into public.user_roles (user_id, role) values ('<UUID>', 'admin');`
+4. Buka `admin.html`, login, daftarkan TOTP (wajib; database juga mewajibkan MFA setelah `08`).
+5. Edge Function: `supabase secrets set MIDTRANS_SERVER_KEY=... MIDTRANS_IS_PRODUCTION=false ALLOWED_ORIGIN=https://domainmu`, lalu `supabase functions deploy create-payment` dan `supabase functions deploy midtrans-webhook`.
+6. Midtrans (sandbox) > Notification URL: `https://<project>.supabase.co/functions/v1/midtrans-webhook`.
+7. Uji pembelian tamu & login sampai pesanan otomatis `Sukses`. Baru jalankan `09-go-live-lock-manual-success.sql` dan ganti ke kunci produksi (`MIDTRANS_IS_PRODUCTION=true`).
 
-## Perubahan keamanan (hasil audit 23 Nov 2026)
-- Pesanan dibuat lewat fungsi `create_order()` (harga diambil dari tabel `products`); insert langsung ke `orders` ditutup. **Jalankan ulang `supabase-migration.sql` sebelum men-deploy kode baru**, kalau tidak checkout akan gagal.
-- Migrasi kini menghapus policy non-DIGIVEX di `orders/products/user_roles/profiles` dan memasang RLS `profiles`. Periksa `pg_policies` lebih dulu bila ada policy lama yang sengaja dipakai.
-- Semua data dari database di-escape sebelum dirender; handler `onclick` inline dari data dihapus.
-- Ada tabel `digivex_audit` untuk jejak perubahan status pesanan dan produk.
-- `admin.html` tidak lagi dibundel ke APK; service worker memakai network-first (CACHE `digivex-v6`).
+## Pengaturan di Dashboard Supabase (tidak bisa lewat kode)
+- Authentication: aktifkan konfirmasi email, CAPTCHA (Turnstile/hCaptcha), minimum password ≥ 10.
+- Auth > Multi-Factor: pastikan TOTP aktif.
+- Database > Extensions: `pg_cron` (opsional) untuk menjadwalkan `expire_stale_orders()` (contoh ada di `08`).
 
-## Belum dikerjakan (perlu keputusan/akses Anda)
-- **Verifikasi pembayaran (C-2)**: butuh pilihan gateway (Midtrans/Xendit/Tripay) dan Edge Function webhook dengan secret server. Selama belum ada, status `Sukses` tetap manual oleh admin; jangan terima uang sungguhan.
-- MFA admin: tulis alur TOTP di admin.html, lalu aktifkan blok MFA (bagian 6) di file SQL.
-- Dashboard Supabase: aktifkan konfirmasi email dan CAPTCHA, naikkan minimum password.
-- SRI + versi tetap untuk supabase-js: ambil versi persis dan hash `sha384` dengan perintah di audit (butuh akses jaringan), atau salin pustaka ke `assets/`.
-- APK rilis bertanda tangan (keystore di GitHub Secrets) dan penguncian action ke SHA commit.
+## Keamanan — ringkas
+- Hanya publishable key di browser. `service_role` & server key Midtrans hanya sebagai secret Edge Function.
+- Harga/modal selalu dari database (`create_guest_order`); pesanan tamu dibuka dengan `id + token` rahasia; ada batas per WA dan per IP (hash).
+- Webhook memverifikasi signature SHA-512 dan nominal; `create-payment` memverifikasi token tamu atau pemilik login.
+- RLS aktif di orders, products, profiles, user_roles, chat_messages. Bucket foto tidak bisa di-list publik. Admin = role `admin` + MFA (aal2).
+- CSP dipasang lewat `<meta>` di 3 halaman. `script-src` masih butuh `'unsafe-inline'` karena ada handler/skrip inline.
 
-## Pembayaran Xendit (kerangka, belum teruji)
-1. Jalankan `supabase-payments.sql`. 2. `supabase secrets set XENDIT_SECRET_KEY=... XENDIT_CALLBACK_TOKEN=... SITE_URL=...`
-3. `supabase functions deploy create-payment` dan `supabase functions deploy xendit-webhook` (gabungkan `supabase/config.toml.example`).
-4. Di dashboard Xendit (sandbox), isi URL webhook invoice: `https://<project>.supabase.co/functions/v1/xendit-webhook`.
-5. Uji alur penuh di sandbox, cocokkan nama field dengan dokumentasi Xendit terbaru, lalu set `DIGIVEX_PAYMENT_ENABLED = true` dan aktifkan blok GO-LIVE di SQL.
-
-
-## Penyempurnaan tampilan Premium Level 2
-- Halaman Akun kini memiliki menu Pusat Bantuan, Riwayat, Rewards (belum aktif), Tukar Voucher (belum aktif), Hubungi CS, dan informasi toko.
-- Halaman Pusat Bantuan memuat FAQ, kontak WhatsApp melalui formulir CS yang sudah ada, informasi toko, syarat, dan kebijakan privasi.
-- Perubahan visual hanya pada `index.html` dan `style.css`; alur autentikasi, query Supabase, database, `script.js`, konfigurasi, dan dashboard admin tidak diubah.
-- Rewards dan voucher ditampilkan sebagai fitur segera hadir, bukan fitur aktif. Customer Service menggunakan nomor WhatsApp admin yang sudah ada di `script.js`.
-
-
-## Pembaruan lanjutan V3 (23 Nov 2026)
-- Memperbaiki race condition pemuatan `components.html`: aplikasi menunggu modal checkout/nominal tersedia sebelum inisialisasi selesai.
-- Dashboard Admin kini dapat mengedit produk yang sudah ada (nama, ikon, kategori, dan daftar nominal/harga), selain tambah dan hapus.
-- Dashboard Admin memiliki tab data pelanggan yang hanya-baca dari `profiles` (`id`, `full_name`, `email`). Pengelolaan akun Auth atau penonaktifan pelanggan belum disediakan.
-- Workflow APK kini menyalin aset lokal ke `www/assets`, menyertakan konfigurasi Supabase, dan tidak membundel `admin.html` ke APK.
-- Cache PWA dinaikkan ke `digivex-v7` agar file versi baru terambil.
-
-### Sebelum dipakai
-- Deploy ulang seluruh folder hasil ekstrak, bukan hanya `index.html`.
-- Jalankan `supabase-migration.sql` dan `supabase-payments.sql` pada proyek Supabase yang dipakai DIGIVEX jika belum dijalankan. Backup database terlebih dahulu.
-- Pastikan tabel `profiles` memiliki `id`, `full_name`, dan `email`, serta tabel `user_roles` berisi role admin yang benar.
-- Pembayaran otomatis tetap NONAKTIF (`DIGIVEX_PAYMENT_ENABLED=false`). Kerangka Xendit belum dianggap siap produksi sampai secret, callback, fungsi `mark_order_paid`, dan transaksi sandbox diverifikasi.
-- Jangan membagikan `service_role` key; hanya publishable key boleh berada di file browser.
-
-## Pembaruan V4 — penyempurnaan tampilan
-Fokus rilis ini adalah visual storefront: header, banner, kategori, katalog, footer, navigasi bawah, profil, form, dan modal checkout. CSS responsif disempurnakan untuk ponsel dan layar besar. Logika bisnis, autentikasi, data produk, serta pembayaran tidak diubah. Cache PWA dinaikkan ke `digivex-v8`.
-
-
-## DIGIVEX STORE V7 — Foto produk dari dashboard
-- Admin dapat memilih foto dari galeri HP, melihat pratinjau, menghapus pilihan foto, atau memasukkan URL gambar.
-- Foto produk disimpan di Supabase Storage bucket `product-images`; URL-nya dicatat di kolom `products.image_url`.
-- Katalog pelanggan menampilkan foto yang dipasang admin, dan kembali ke ikon bawaan jika foto tidak tersedia.
-- Batas unggah gambar 5 MB; format JPEG, PNG, WebP, dan GIF.
-- Jalankan `supabase-v7-product-images.sql` di Supabase SQL Editor sebelum menggunakan fitur upload.
-- Upload hanya dapat dilakukan akun dengan role `admin` pada tabel `user_roles`. Pastikan RLS dan role admin sudah benar.
-
-## V8 — Produk lengkap dari dasbor admin
-- Jalankan `supabase-v8-product-fields.sql` di Supabase SQL Editor (menambah publisher, description, color, status, sort_order).
-- Admin → Produk: isi nama, pembuat game (mis. Moonton), kategori, foto, deskripsi, warna, status (Aktif / Segera / Sembunyi), urutan, dan daftar item per baris (harga jual + modal).
-- Tabel katalog: cari, ubah status langsung, Edit, Salin, Hapus.
-- Toko membaca semua data itu: produk "Sembunyi" tidak tampil, "Segera" tampil sebagai kartu Segera.
-
-## V9 — Beli tanpa login (checkout tamu)
-- Jalankan `supabase-v9-guest-checkout.sql` di Supabase SQL Editor (setelah v6 dan v8).
-- Pembeli cukup isi ID game, WhatsApp (wajib) dan email (opsional), lalu langsung mendapat halaman Invoice.
-- Pesanan tamu tersimpan di perangkat pembeli dan bisa dibuka lagi lewat Lacak Pesanan / Riwayat atau tautan invoice.
-- Login tetap ada, hanya opsional (riwayat lintas perangkat dan info promo).
-- Jika pembayaran Midtrans aktif, deploy ulang Edge Function `create-payment` (sudah mendukung tamu).
+## Yang masih manual
+- **SRI untuk supabase-js** (versi sudah dikunci 2.119.2). Hitung hash lalu tambahkan `integrity="sha384-..." crossorigin="anonymous"` pada tag `<script>` di `index.html`, `login.html`, `admin.html`:
+  `curl -s https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2 | openssl dgst -sha384 -binary | openssl base64 -A`
+- Halaman invoice tamu memakai token di tautan; jangan dibagikan ke orang lain.
+- Pola ID tujuan saat ini hanya angka (cocok untuk game ID). Untuk Steam/Roblox/pulsa, ubah regex di `create_guest_order`.
