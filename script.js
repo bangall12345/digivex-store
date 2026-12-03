@@ -148,6 +148,7 @@ function filterKategori(kategori, element) {
 
 // ===== PUBLISHER / PEMBUAT GAME (seperti Ourastore: tampil nama pembuat game, bukan nama toko) =====
 const PUBLISHER_MAP = [
+    [/higgs|domino|royal\s*-?_?dream/, 'Top Up Chip'],
     [/mobile\s*-?_?legends|\bmlbb\b/, 'Moonton'],
     [/magic\s*-?_?chess/, 'Vizta Games'],
     [/pubg/, 'Tencent Games'],
@@ -186,14 +187,7 @@ const katalogTambahan = {
         { nama: 'AXIS', icon: 'fa-sim-card', color: '#a66bff' },
         { nama: 'Smartfren', icon: 'fa-signal', color: '#e84b4b' }
     ],
-    Game: [
-        { nama: 'Mobile Legends', icon: 'fa-shield-halved', color: '#5c9dff', image: 'assets/banner-ml.jpg' },
-        { nama: 'Free Fire', icon: 'fa-fire', color: '#ff9b32', image: 'https://freefiremobile-a.akamaihd.net/common/web_event/official2.ff.garena.all/img/20228/09d54b4426b623dde923aa83beeccbe5.jpg' },
-        { nama: 'Steam Wallet', icon: 'fa-steam', color: '#78a9df' },
-        { nama: 'Roblox Gift Cards', icon: 'fa-cube', color: '#f4f4f4' },
-        { nama: 'Magic Chess: Go Go', icon: 'fa-chess-knight', color: '#b99cff' },
-        { nama: 'eFootball', icon: 'fa-futbol', color: '#42b6ff' }
-    ]
+    Game: []
 };
 
 function renderProductGrid() {
@@ -228,8 +222,8 @@ function renderProductGrid() {
     const artworkFor = (name, category) => {
         if (category !== 'Game') return '';
         const normalized = String(name || '').toLowerCase();
-        if (normalized.includes('mobile legends')) return 'assets/banner-ml.jpg';
-        if (normalized.includes('free fire')) return 'https://freefiremobile-a.akamaihd.net/common/web_event/official2.ff.garena.all/img/20228/09d54b4426b623dde923aa83beeccbe5.jpg';
+        if (normalized.includes('domino')) return 'assets/banner-domino.svg';
+        if (normalized.includes('royal')) return 'assets/banner-royal.svg';
         return '';
     };
 
@@ -283,7 +277,7 @@ function bukaNominal(gameId) {
         if (descP.dataset.def === undefined) descP.dataset.def = descP.textContent;
         descP.textContent = String(selectedGame.description || '').trim() || descP.dataset.def;
     }
-    hero.src = selectedGame.image_url || (isML ? 'assets/banner-ml.jpg' : 'assets/digivex-logo-mark.png');
+    hero.src = selectedGame.image_url || (/royal/i.test(String(selectedGame.nama || '')) ? 'assets/banner-royal.svg' : /domino/i.test(String(selectedGame.nama || '')) ? 'assets/banner-domino.svg' : (isML ? 'assets/banner-ml.jpg' : 'assets/digivex-logo-mark.png'));
     hero.alt = title;
     document.getElementById('gameServerLabel').style.display = isML ? '' : 'none';
     document.getElementById('gameTargetId').value = '';
@@ -502,9 +496,8 @@ function renderPopularList() {
     const keyword = (document.getElementById('searchInput')?.value || '').toLowerCase();
     const art = name => {
         const n = String(name || '').toLowerCase();
-        if (n.includes('mobile legends')) return 'assets/banner-ml.jpg';
-        if (n.includes('pubg')) return 'assets/banner-pubg.jpg';
-        if (n.includes('free fire')) return 'https://freefiremobile-a.akamaihd.net/common/web_event/official2.ff.garena.all/img/20228/09d54b4426b623dde923aa83beeccbe5.jpg';
+        if (n.includes('domino')) return 'assets/banner-domino.svg';
+        if (n.includes('royal')) return 'assets/banner-royal.svg';
         return '';
     };
     const active = dataGame.filter(g => g.status !== 'soon' && String(g.kategori || 'Game').toLowerCase() === 'game' && String(g.nama || '').toLowerCase().includes(keyword))
