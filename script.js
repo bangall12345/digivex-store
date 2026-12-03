@@ -70,8 +70,6 @@ window.onload = async function() {
         if (adminMenu) adminMenu.style.display = 'none';
     }
 
-    const tb = document.getElementById('testBanner');
-    if (tb && window.DIGIVEX_PAYMENT_ENABLED) tb.remove();
     await loadProductsFromDB();
 
     // Lanjutkan pilihan nominal setelah pengunjung login.
@@ -364,7 +362,7 @@ function pilihNominal(namaItem, harga) {
     document.getElementById('modalProduct').innerText = prettyName(selectedGame.nama);
 
     const note = document.getElementById('paymentNote');
-    if (note) note.innerText = window.DIGIVEX_PAYMENT_ENABLED ? 'Anda akan diarahkan ke halaman pembayaran.' : 'Mode uji coba: pembayaran dikonfirmasi manual oleh admin.';
+    if (note) note.innerText = 'Pembayaran via QRIS, lalu konfirmasi lewat WhatsApp.';
     tutupNominal();
     bukaModal('checkoutModal');
 }
@@ -405,13 +403,7 @@ async function prosesPesanan(event) {
     saveGuestOrder(order.id, order.token);
     try { localStorage.setItem('digivex_contact', JSON.stringify({ wa, email })); } catch (_) {}
     tutupCheckout();
-    if (window.DIGIVEX_PAYMENT_ENABLED) {
-        const { data: pay, error: payErr } = await sb.functions.invoke('create-payment', { body: { order_id: order.id, access_token: order.token } });
-        if (!payErr && pay?.redirect_url) { window.location.href = pay.redirect_url; return; }
-        showToast("Pesanan dibuat, tetapi pembayaran gagal dibuka: " + await fnErrorMessage(payErr || { message: 'tidak ada tautan pembayaran' }), "error");
-    } else {
-        showToast("Pembelian berhasil, silakan lakukan pembayaran.", "success");
-    }
+    showToast("Pesanan dibuat, silakan lakukan pembayaran.", "success");
     bukaInvoice(order.id, order.token, order);
 }
 
@@ -752,11 +744,6 @@ const STATUS_INFO = {
 };
 let invoiceTimer = null, invoiceCurrent = null;
 
-async function fnErrorMessage(error) {
-    try { const r = error && error.context; if (r && typeof r.json === 'function') { const j = await r.json(); if (j && j.error) return j.error; } } catch (_) {}
-    return (error && error.message) || 'tidak diketahui';
-}
-
 async function fetchGuestOrder(id, token) {
     const { data, error } = await sb.rpc('get_guest_order', { p_order_id: String(id), p_token: token });
     return error ? null : data;
@@ -791,9 +778,9 @@ function invoiceHtml(o, token) {
     const bar = steps.map((s, i) => `<div class="inv-step${i <= reached ? ' on' : ''}${o.status === 'Gagal' && i === 0 ? ' bad' : ''}"><i></i><span>${s}</span></div>`).join('');
     const link = `${location.origin}${location.pathname}?inv=${encodeURIComponent(o.id)}&t=${encodeURIComponent(token)}`;
     const waText = encodeURIComponent(`Halo Admin DIGIVEX STORE!\n\nSaya ingin konfirmasi pesanan:\n*Invoice:* ${invNo(o.id)}\n*Produk:* ${o.product_name} - ${o.item_name}\n*ID Tujuan:* ${o.target_id}\n*Total:* ${formatRp(o.price)}\n*Metode:* ${o.payment_method}\n*Status:* ${st.t}`);
-    const payBtn = o.status === 'Pending' && window.DIGIVEX_PAYMENT_ENABLED
-        ? '<button type="button" class="btn-submit" id="invPayBtn">Bayar Sekarang</button>' : '';
-    const waLabel = o.status === 'Pending' && !window.DIGIVEX_PAYMENT_ENABLED ? 'Konfirmasi Pembayaran via WhatsApp' : 'Hubungi Admin via WhatsApp';
+    const qrisBox = o.status === 'Pending'
+        ? `<div class="inv-box" style="text-align:center;padding:14px"><b>Bayar via QRIS</b><img src="assets/qris.png" alt="QRIS DIGIVEX STORE" style="display:block;margin:10px auto;max-width:260px;width:100%;border-radius:12px;background:#fff" onerror="this.style.display='none'"><p class="order-hint" style="margin:0">Scan lalu masukkan nominal <b>${formatRp(o.price)}</b> (harus sama persis). Setelah bayar, kirim bukti lewat tombol WhatsApp di bawah.</p></div>` : '';
+    const waLabel = o.status === 'Pending' ? 'Konfirmasi Pembayaran via WhatsApp' : 'Hubungi Admin via WhatsApp';
     return `<div class="inv-banner" style="background:${st.c}1f;border-color:${st.c}66"><b style="color:${st.c}">${escapeHtml(st.t)}</b><span>${escapeHtml(st.d)}</span></div>
         <div class="inv-steps">${bar}</div>
         <div class="inv-box">
@@ -805,7 +792,7 @@ function invoiceHtml(o, token) {
             <div class="inv-row"><span>Waktu</span><b>${escapeHtml(new Date(o.created_at).toLocaleString('id-ID'))}</b></div>
             <div class="inv-total"><span>Total Pembayaran</span><b>${formatRp(o.price)}</b></div>
         </div>
-        ${payBtn}
+        ${qrisBox}
         <a class="btn-submit inv-wa" target="_blank" rel="noopener" href="https://wa.me/${ADMIN_WA_NUMBER}?text=${waText}"><i class="fa-brands fa-whatsapp"></i> ${waLabel}</a>
         <div class="inv-actions"><button type="button" class="inv-ghost" id="invRefresh"><i class="fa-solid fa-rotate"></i> Cek Status</button><button type="button" class="inv-ghost" id="invCopy"><i class="fa-solid fa-link"></i> Salin Tautan</button></div>
         <p class="order-hint" style="text-align:center">Simpan tautan invoice untuk melihat status pesanan kapan saja, tanpa login.</p>`;
@@ -822,13 +809,6 @@ async function bukaInvoice(id, token, known) {
         const link = `${location.origin}${location.pathname}?inv=${encodeURIComponent(o.id)}&t=${encodeURIComponent(token)}`;
         box.querySelector('#invRefresh').onclick = refresh;
         box.querySelector('#invCopy').onclick = async () => { try { await navigator.clipboard.writeText(link); showToast('Tautan invoice disalin.', 'success'); } catch (_) { prompt('Salin tautan invoice:', link); } };
-        const pb = box.querySelector('#invPayBtn');
-        if (pb) pb.onclick = async () => {
-            pb.disabled = true;
-            const { data: pay, error } = await sb.functions.invoke('create-payment', { body: { order_id: o.id, access_token: token } });
-            pb.disabled = false;
-            if (!error && pay?.redirect_url) window.location.href = pay.redirect_url; else showToast('Pembayaran gagal dibuka: ' + await fnErrorMessage(error || { message: 'tidak ada tautan pembayaran' }), 'error');
-        };
     };
     async function refresh() {
         const o = await fetchGuestOrder(id, token);

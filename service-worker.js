@@ -1,4 +1,4 @@
-const CACHE_NAME = 'digivex-v31';
+const CACHE_NAME = 'digivex-v36';
 // admin.html sengaja tidak di-cache. Hanya file yang BENAR-BENAR ada yang boleh masuk daftar ini.
 const urlsToCache = [
   './', 'index.html', 'login.html', 'components.html',
