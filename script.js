@@ -148,25 +148,14 @@ function filterKategori(kategori, element) {
 
 // ===== PUBLISHER / PEMBUAT GAME (seperti Ourastore: tampil nama pembuat game, bukan nama toko) =====
 const PUBLISHER_MAP = [
-    [/higgs|domino|royal\s*-?_?dream/, 'Top Up Chip'],
-    [/mobile\s*-?_?legends|\bmlbb\b/, 'Moonton'],
-    [/magic\s*-?_?chess/, 'Vizta Games'],
-    [/pubg/, 'Tencent Games'],
-    [/free\s*-?_?fire/, 'Garena'],
-    [/valorant|league\s*of\s*legends|wild\s*rift/, 'Riot Games'],
-    [/genshin|honkai|zenless/, 'HoYoverse'],
-    [/steam/, 'Valve'],
-    [/roblox/, 'Roblox Corporation'],
-    [/efootball|\bpes\b/, 'Konami'],
-    [/call\s*of\s*duty|codm/, 'Activision'],
-    [/honor\s*of\s*kings/, 'Level Infinite']
+    [/higgs|domino|royal\s*-?_?dream/, 'Top Up Koin']
 ];
 function publisherOf(g) {
     const explicit = String((g && g.publisher) || '').trim();
     if (explicit && !/^digivex(\s*store)?$/i.test(explicit)) return explicit;
     const key = String((g && g.nama) || '').toLowerCase() + ' ' + String((g && (g.id || '')) || '').toLowerCase();
     const hit = PUBLISHER_MAP.find(([re]) => re.test(key));
-    return hit ? hit[1] : 'Top Up Game';
+    return hit ? hit[1] : 'Top Up Koin';
 }
 function prettyName(n) {
     const t = String(n || 'Produk').trim();
@@ -222,8 +211,8 @@ function renderProductGrid() {
     const artworkFor = (name, category) => {
         if (category !== 'Game') return '';
         const normalized = String(name || '').toLowerCase();
-        if (normalized.includes('domino')) return 'assets/banner-domino.svg';
-        if (normalized.includes('royal')) return 'assets/banner-royal.svg';
+        if (normalized.includes('domino')) return 'assets/banner-domino.jpg';
+        if (normalized.includes('royal')) return 'assets/banner-royal.jpg';
         return '';
     };
 
@@ -265,21 +254,20 @@ function bukaNominal(gameId) {
     const titleNode = document.getElementById('gamePageTitle');
     const publisherNode = document.getElementById('gamePagePublisher');
     const hero = document.getElementById('gameHeroImage');
-    const isML = isMobileLegends(selectedGame);
     titleNode.textContent = title;
     const pubName = publisherOf(selectedGame);
     publisherNode.textContent = pubName;
     const kicker = document.querySelector('#nominalPage .game-kicker, .game-hero-copy .game-kicker');
-    if (kicker) kicker.textContent = 'TOP UP GAME \u2022 ' + pubName.toUpperCase();
+    if (kicker) kicker.textContent = 'TOP UP KOIN \u2022 ' + pubName.toUpperCase();
     document.getElementById('gameDescriptionTitle').textContent = 'Tentang ' + title;
     const descP = document.querySelector('#gameDescriptionPanel p');
     if (descP) {
         if (descP.dataset.def === undefined) descP.dataset.def = descP.textContent;
         descP.textContent = String(selectedGame.description || '').trim() || descP.dataset.def;
     }
-    hero.src = selectedGame.image_url || (/royal/i.test(String(selectedGame.nama || '')) ? 'assets/banner-royal.svg' : /domino/i.test(String(selectedGame.nama || '')) ? 'assets/banner-domino.svg' : (isML ? 'assets/banner-ml.jpg' : 'assets/digivex-logo-mark.png'));
+    hero.src = selectedGame.image_url || (/royal/i.test(String(selectedGame.nama || '')) ? 'assets/banner-royal.jpg' : /domino/i.test(String(selectedGame.nama || '')) ? 'assets/banner-domino.jpg' : 'assets/digivex-logo-mark.png');
     hero.alt = title;
-    document.getElementById('gameServerLabel').style.display = isML ? '' : 'none';
+    document.getElementById('gameServerLabel').style.display = 'none';
     document.getElementById('gameTargetId').value = '';
     document.getElementById('gameServerId').value = '';
     const grid = document.getElementById('gameNominalGrid');
@@ -315,14 +303,11 @@ function switchGameTab(tab) {
     document.querySelectorAll('.game-tabs button').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
 }
 
-const isMobileLegends = g => /mobilelegends/.test(String(((g && g.nama) || '') + ((g && g.id) || '')).toLowerCase().replace(/[^a-z0-9]/g, '')) || (g && g.id === 'ml');
-
 function submitGameSelection() {
     if (!selectedGame || !selectedItem) return;
     const target = document.getElementById('gameTargetId').value.trim();
     const server = document.getElementById('gameServerId').value.trim();
     if (!target) { showToast('Masukkan ID tujuan terlebih dahulu.', 'error'); document.getElementById('gameTargetId').focus(); return; }
-    if (isMobileLegends(selectedGame) && !server) { showToast('Masukkan Server / Zone ID terlebih dahulu.', 'error'); document.getElementById('gameServerId').focus(); return; }
     pilihNominal(selectedItem.nama, selectedItem.harga);
 }
 
@@ -348,7 +333,7 @@ function pilihNominal(namaItem, harga) {
     document.getElementById('modalPrice').innerText = hargaFormat;
     
     const tgt = (document.getElementById('gameTargetId')?.value || '').trim();
-    const srv = isMobileLegends(selectedGame) ? (document.getElementById('gameServerId')?.value || '').trim() : '';
+    const srv = '';
     document.getElementById('userId').value = tgt;
     document.getElementById('zoneId').value = srv;
     const mt = document.getElementById('modalTarget');
@@ -376,10 +361,8 @@ async function prosesPesanan(event) {
     let wa = String(document.getElementById('orderWa')?.value || '').replace(/[^0-9+]/g, '');
     if (wa.startsWith('0')) wa = '62' + wa.slice(1);
     if (!/^\+?[0-9]{9,15}$/.test(wa)) { showToast('Nomor WhatsApp tidak valid.', 'error'); return; }
-    const isML = isMobileLegends(selectedGame);
     if (!userIdInput) { tutupCheckout(); showToast('Masukkan ID akun di halaman game terlebih dahulu.', 'error'); return; }
-    if (isML && !zoneId) { tutupCheckout(); showToast('Masukkan Server / Zone ID terlebih dahulu.', 'error'); return; }
-    const targetId = userIdInput + (isML && zoneId ? " (" + zoneId + ")" : "");
+    const targetId = userIdInput;
     btn.innerHTML = 'Memproses...'; btn.disabled = true;
 
     // Harga & status ditentukan server (create_guest_order); boleh tanpa login.
@@ -496,8 +479,8 @@ function renderPopularList() {
     const keyword = (document.getElementById('searchInput')?.value || '').toLowerCase();
     const art = name => {
         const n = String(name || '').toLowerCase();
-        if (n.includes('domino')) return 'assets/banner-domino.svg';
-        if (n.includes('royal')) return 'assets/banner-royal.svg';
+        if (n.includes('domino')) return 'assets/banner-domino.jpg';
+        if (n.includes('royal')) return 'assets/banner-royal.jpg';
         return '';
     };
     const active = dataGame.filter(g => g.status !== 'soon' && String(g.kategori || 'Game').toLowerCase() === 'game' && String(g.nama || '').toLowerCase().includes(keyword))

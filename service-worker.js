@@ -1,11 +1,11 @@
-const CACHE_NAME = 'digivex-v35';
+const CACHE_NAME = 'digivex-v36';
 // admin.html sengaja tidak di-cache. Hanya file yang BENAR-BENAR ada yang boleh masuk daftar ini.
 const urlsToCache = [
   './', 'index.html', 'login.html', 'components.html',
   'style.css', 'script.js', 'supabase-config.js', 'manifest.json',
   'assets/digivex-logo.png', 'assets/digivex-logo-mark.png',
   'assets/icon-192.png', 'assets/icon-512.png',
-  'assets/banner-domino.svg', 'assets/banner-royal.svg'
+  'assets/banner-domino.jpg', 'assets/banner-royal.jpg'
 ];
 self.addEventListener('install', event => {
   // allSettled: satu file gagal/hilang tidak lagi membatalkan seluruh instalasi service worker.

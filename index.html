@@ -30,7 +30,7 @@
     </header>
     <div class="store-drawer-backdrop" id="storeDrawerBackdrop" onclick="toggleStoreMenu(false)"></div>
     <aside class="store-drawer" id="storeDrawer" aria-label="Menu utama" aria-hidden="true">
-        <div class="drawer-head"><div class="logo"><img class="brand-full" src="assets/digivex-logo.png" alt="DIGIVEX STORE" width="720" height="164"><small class="brand-tag">TOP UP • GAME • DIGITAL</small></div><button class="header-icon" onclick="toggleStoreMenu(false)" aria-label="Tutup menu"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="drawer-head"><div class="logo"><img class="brand-full" src="assets/digivex-logo.png" alt="DIGIVEX STORE" width="720" height="164"><small class="brand-tag">TOP UP • KOIN • DIGITAL</small></div><button class="header-icon" onclick="toggleStoreMenu(false)" aria-label="Tutup menu"><i class="fa-solid fa-xmark"></i></button></div>
         <button onclick="drawerGo('home')"><span>Beranda</span><i class="fa-solid fa-house"></i></button>
         <button onclick="drawerGo('tracking')"><span>Lacak Pesanan</span><i class="fa-solid fa-box"></i></button>
         <button onclick="drawerGo('history')"><span>Riwayat Pesanan</span><i class="fa-solid fa-clock-rotate-left"></i></button>
@@ -48,20 +48,20 @@
         <div id="page-home" class="page active">
             <div class="search-box">
                 <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" id="searchInput" placeholder="Cari produk impianmu..." onkeyup="cariProduk()">
+                <input type="text" id="searchInput" placeholder="Cari koin game..." onkeyup="cariProduk()">
             </div>
             
             <section class="banner-carousel" id="bannerCarousel" aria-label="Banner promo">
                 <div class="banner-track" id="bannerTrack">
-                    <a class="banner-slide" href="#" data-game="domino" aria-label="Higgs Domino"><img src="assets/banner-domino.svg" alt="Banner Top Up Chip Higgs Domino" draggable="false"></a>
-                    <a class="banner-slide" href="#" data-game="royal dream" aria-label="Royal Dream"><img src="assets/banner-royal.svg" alt="Banner Top Up Royal Dream" draggable="false"></a>
+                    <a class="banner-slide" href="#" data-game="domino" aria-label="Higgs Domino"><img src="assets/banner-domino.jpg" alt="Banner Top Up Chip Higgs Domino" draggable="false"></a>
+                    <a class="banner-slide" href="#" data-game="royal dream" aria-label="Royal Dream"><img src="assets/banner-royal.jpg" alt="Banner Top Up Royal Dream" draggable="false"></a>
                 </div>
                 <div class="banner-dots" id="bannerDots" aria-hidden="true"></div>
             </section>
 
             <section class="popular-section"><h3 class="popular-title">🔥 POPULER SEKARANG!</h3><p class="popular-sub">Berikut adalah beberapa produk yang paling populer saat ini.</p><div class="popular-grid" id="popularList"></div></section>
 
-            <div class="cat-chips" role="tablist"><button type="button" class="chip active" role="tab" aria-selected="true">Top Up Games</button></div>
+            <div class="cat-chips" role="tablist"><button type="button" class="chip active" role="tab" aria-selected="true">Top Up Koin</button></div>
 
             <span id="sectionTitle" hidden>Katalog Game</span>
         </div>
@@ -70,14 +70,14 @@
         <section id="page-game" class="page game-page">
             <button class="game-back" type="button" onclick="gantiHalaman('home', null)"><i class="fa-solid fa-arrow-left"></i> Kembali ke katalog</button>
             <div class="game-hero-card">
-                <img id="gameHeroImage" src="assets/banner-domino.svg" alt="" onerror="this.style.display='none'">
+                <img id="gameHeroImage" src="assets/banner-domino.jpg" alt="" onerror="this.style.display='none'">
                 <div class="game-hero-shade"></div>
-                <div class="game-hero-copy"><span class="game-kicker">TOP UP GAME • DIGIVEX</span><h1 id="gamePageTitle">Higgs Domino</h1><p id="gamePagePublisher">Top Up Chip</p></div>
+                <div class="game-hero-copy"><span class="game-kicker">TOP UP KOIN • DIGIVEX</span><h1 id="gamePageTitle">Higgs Domino</h1><p id="gamePagePublisher">Top Up Koin</p></div>
             </div>
             <div class="game-benefits"><span>⚡ Proses cepat</span><span>💬 Layanan bantuan</span><span>✓ Pembayaran aman</span></div>
             <div class="game-tabs"><button class="active" type="button" data-tab="transaction" onclick="switchGameTab('transaction')">Transaksi</button><button type="button" data-tab="description" onclick="switchGameTab('description')">Keterangan</button></div>
             <div id="gameTransactionPanel">
-                <section class="game-step"><div class="game-step-title"><b>1</b><strong>Masukkan Data Akun</strong></div><div class="game-input-grid"><label>ID Tujuan<input id="gameTargetId" type="text" inputmode="numeric" placeholder="Masukkan User ID"></label><label id="gameServerLabel">Server<input id="gameServerId" type="text" inputmode="numeric" placeholder="Masukkan Server (opsional)"></label></div></section>
+                <section class="game-step"><div class="game-step-title"><b>1</b><strong>Masukkan Data Akun</strong></div><div class="game-input-grid"><label>ID Tujuan<input id="gameTargetId" type="text" inputmode="numeric" placeholder="Masukkan ID Pemain"></label><label id="gameServerLabel">Server<input id="gameServerId" type="text" inputmode="numeric" placeholder="Masukkan Server (opsional)"></label></div></section>
                 <section class="game-step"><div class="game-step-title"><b>2</b><strong>Pilih Nominal</strong></div><div class="game-product-heading">Produk tersedia <span>Harga dalam IDR</span></div><div id="gameNominalGrid" class="game-nominal-grid"></div></section>
                 <div class="game-selection" id="gameSelectionSummary">Belum ada item produk yang dipilih.</div>
                 <button class="game-order-button" type="button" id="gameOrderButton" disabled onclick="submitGameSelection()"><i class="fa-solid fa-bag-shopping"></i> Pesan Sekarang!</button>
@@ -134,7 +134,7 @@
                 <button class="settings-row settings-action" type="button" onclick="gantiHalaman('help', null)"><span class="settings-icon"><i class="fa-solid fa-headset"></i></span><span class="settings-row-copy"><strong>Pusat Bantuan</strong><small>Hubungi Customer Service</small></span><i class="fa-solid fa-chevron-right settings-chevron"></i></button>
                 <button class="settings-row settings-action" type="button" onclick="gantiHalaman('help', null);setTimeout(()=>document.getElementById('helpRulesHeading')?.scrollIntoView({behavior:'smooth'}),100)"><span class="settings-icon"><i class="fa-solid fa-shield-halved"></i></span><span class="settings-row-copy"><strong>Kebijakan & Privasi</strong><small>Syarat dan ketentuan toko</small></span><i class="fa-solid fa-chevron-right settings-chevron"></i></button>
             </div>
-            <div class="settings-about"><img class="brand-full" src="assets/digivex-logo.png" alt="DIGIVEX STORE" width="720" height="164"><small>TOP UP • GAME • DIGITAL</small><span>Versi aplikasi 1.0</span></div>
+            <div class="settings-about"><img class="brand-full" src="assets/digivex-logo.png" alt="DIGIVEX STORE" width="720" height="164"><small>TOP UP • KOIN • DIGITAL</small><span>Versi aplikasi 1.0</span></div>
         </section>
 
         <!-- PUSAT BANTUAN, CS, DAN INFORMASI TOKO -->
@@ -164,12 +164,12 @@
 
             <h3 class="section-title" id="helpRulesHeading">Peraturan & Informasi DIGIVEX</h3>
             <div class="help-info-list">
-                <details><summary>Tentang DIGIVEX STORE</summary><p>DIGIVEX STORE adalah toko digital untuk layanan top up game dan produk digital. Ketersediaan produk mengikuti katalog yang ditampilkan.</p></details>
+                <details><summary>Tentang DIGIVEX STORE</summary><p>DIGIVEX STORE adalah toko digital untuk layanan top up koin game. Ketersediaan produk mengikuti katalog yang ditampilkan.</p></details>
                 <details><summary>Syarat dan Ketentuan</summary><p>Periksa kembali produk, nominal, metode pembayaran, dan ID tujuan sebelum mengirim pesanan. Simpan nomor invoice sebagai bukti transaksi.</p></details>
                 <details><summary>Kebijakan Privasi</summary><p>Data akun dan transaksi digunakan untuk menjalankan layanan toko, menampilkan riwayat, serta membantu penanganan pesanan. Jangan pernah membagikan kata sandi atau kode keamanan akun.</p></details>
                 <details><summary>Rewards dan Voucher</summary><p>Program rewards dan penukaran voucher belum tersedia. Informasi fitur akan ditampilkan setelah layanan resmi diaktifkan.</p></details>
             </div>
-            <div class="help-footer"><img class="brand-full" src="assets/digivex-logo.png" alt="DIGIVEX STORE" width="720" height="164"><span>TOP UP • GAME • DIGITAL</span><small>© 2026 DIGIVEX STORE. Semua hak dilindungi.</small></div>
+            <div class="help-footer"><img class="brand-full" src="assets/digivex-logo.png" alt="DIGIVEX STORE" width="720" height="164"><span>TOP UP • KOIN • DIGITAL</span><small>© 2026 DIGIVEX STORE. Semua hak dilindungi.</small></div>
             <button class="help-back" onclick="gantiHalaman('account', null)"><i class="fa-solid fa-arrow-left"></i> Kembali ke Akun</button>
         </div>
     </main>
@@ -196,7 +196,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
     <script src="supabase-config.js"></script>
-    <script src="script.js?v=21"></script>
+    <script src="script.js?v=22"></script>
     
     <script>
         function toggleStoreMenu(force) {
